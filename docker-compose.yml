@@ -1,0 +1,30 @@
+# Dependências do desenvolvimento local (ADR-0023).
+# As aplicações (api, web, mobile) rodam direto na máquina, não aqui.
+#
+# Uso:  pnpm db:up   |   pnpm db:down   |   pnpm db:reset (apaga os dados)
+
+services:
+  postgres:
+    # Manter a mesma versão principal usada no Neon (confirmar no painel do Neon).
+    image: postgres:17-alpine
+    container_name: pimenta-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-pimenta}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pimenta_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-pimenta}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pimenta_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pimenta} -d ${POSTGRES_DB:-pimenta}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Quando houver Redis (rate limit de login) ou e-mail de teste (Mailpit),
+  # entram aqui. Por enquanto não são necessários.
+
+volumes:
+  pimenta_pgdata:
