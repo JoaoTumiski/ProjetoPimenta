@@ -4,13 +4,20 @@
   "description": "Plataforma B2B white-label de assinatura de lava-car com busca e entrega em domicílio",
   "packageManager": "pnpm@10.16.1",
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=24.0.0"
   },
   "scripts": {
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:reset": "docker compose down -v && docker compose up -d --wait",
     "db:logs": "docker compose logs -f postgres",
-    "db:psql": "docker compose exec postgres psql -U ${POSTGRES_USER:-pimenta} -d ${POSTGRES_DB:-pimenta}"
+    "db:psql": "docker compose exec postgres psql -U ${POSTGRES_USER:-pimenta} -d ${POSTGRES_DB:-pimenta}",
+    "dev:api": "pnpm --filter @pimenta/api dev",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }

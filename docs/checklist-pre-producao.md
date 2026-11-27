@@ -36,7 +36,7 @@ Itens que **só podem ser fechados quando o app e o site estiverem prontos**, po
 
 - [ ] **Vercel no plano Pro antes de qualquer uso comercial** (a Hobby é só para uso pessoal e não comercial). — [ADR-0022](adr/0022-hospedagem-e-servicos-de-infraestrutura.md)
 - [ ] Ler os termos comerciais de Neon, Upstash e Cloudflare. — ADR-0022
-- [ ] Serviços escolhidos e documentados em ADR: mapas/GPS, ORM e framework da API. — T4
+- [ ] Serviços escolhidos e documentados em ADR: mapas/GPS. — T4
 - [ ] Testes automatizados de isolamento entre tenants ([ADR-0015](adr/0015-isolamento-de-tenant-por-coluna.md)).
 - [ ] Backup do banco testado (restaurar de verdade, não só configurar).
 - [ ] Política de retenção/exclusão de fotos implementada.

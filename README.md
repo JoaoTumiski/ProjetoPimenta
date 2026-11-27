@@ -16,17 +16,21 @@ Plataforma **B2B white-label** de **assinatura mensal de lava-car** com **busca 
 
 ## Como rodar em desenvolvimento
 
-Requisitos: Node 20.19+, pnpm 10 e Docker.
+Requisitos: Node 24 (rode `nvm use`, que lê o `.nvmrc`), pnpm 10 e Docker.
 
 ```bash
-cp .env.example .env   # opcional: os padrões já funcionam
+cp .env.example .env   # uma vez só: a API precisa do DATABASE_URL
+pnpm install           # instala as dependências
 pnpm db:up             # sobe o Postgres local (porta 5433)
+pnpm dev:api           # sobe a API em http://localhost:3333
+pnpm test              # roda todos os testes (precisa do banco no ar)
+pnpm typecheck         # checa os tipos de todos os pacotes
 pnpm db:psql           # abre o psql dentro do container
 pnpm db:down           # desliga (os dados ficam guardados)
 pnpm db:reset          # desliga e APAGA os dados
 ```
 
-A porta é 5433 para não colidir com outros Postgres na máquina. As aplicações em `apps/` ainda não existem. Veja [ADR-0023](docs/adr/0023-ambiente-local-com-docker-compose.md).
+A porta é 5433 para não colidir com outros Postgres na máquina. Hoje existem `apps/api` e `packages/shared`; web e mobile vêm depois. Veja [ADR-0023](docs/adr/0023-ambiente-local-com-docker-compose.md).
 
 ## Como manter isto organizado
 

@@ -32,7 +32,7 @@ Prioridade: 🔴 bloqueia o MVP · 🟡 precisa antes do primeiro lava-car pagar
 | # | Pergunta | Opções / observações | Prio |
 |---|----------|----------------------|------|
 | T2 | **Domínio do PWA:** subdomínio da plataforma (`lavacar.suaplataforma.com`) ou domínio próprio do lava-car? | Subdomínio é simples; domínio próprio exige DNS/SSL por cliente. | 🟡 |
-| T4 | **Serviços ainda sem escolha:** mapas/GPS, ORM e migrações (framework da API: Fastify, [ADR-0024](adr/0024-api-com-fastify.md)). | Hospedagem, banco, fotos, e-mail e push foram propostos no [ADR-0022](adr/0022-hospedagem-e-servicos-de-infraestrutura.md) (aguardando virar Aceito no primeiro deploy). Cada escolha restante vira ADR. | 🟡 |
+| T4 | **Serviços ainda sem escolha:** mapas/GPS (API: Fastify, [ADR-0024](adr/0024-api-com-fastify.md); ORM: Drizzle, [ADR-0025](adr/0025-orm-drizzle.md)). | Hospedagem, banco, fotos, e-mail e push foram propostos no [ADR-0022](adr/0022-hospedagem-e-servicos-de-infraestrutura.md) (aguardando virar Aceito no primeiro deploy). Cada escolha restante vira ADR. | 🟡 |
 | T5 | **Tempo real da linha do tempo:** WebSocket, SSE ou polling + push? | Proposto: polling + push, no [ADR-0022](adr/0022-hospedagem-e-servicos-de-infraestrutura.md). Reavaliar se a experiência exigir tempo real de verdade. | 🟢 |
 | T7 | **Contas de loja:** criar Apple Developer (US$ 99/ano) e Google Play. | Conta única do fundador, conforme o ADR-0014; falta só abrir e verificar CNPJ/identidade. | 🟡 |
 

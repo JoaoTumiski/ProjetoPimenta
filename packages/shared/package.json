@@ -1,0 +1,14 @@
+{
+  "name": "@pimenta/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Tipos e regras de domínio compartilhados entre API, web e app",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  }
+}

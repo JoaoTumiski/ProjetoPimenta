@@ -28,6 +28,7 @@ Registro histórico das decisões arquiteturais e de produto deste projeto. ADR 
 | [0022](0022-hospedagem-e-servicos-de-infraestrutura.md) | Hospedagem e serviços de infraestrutura (Vercel, Neon, R2, Resend, Expo Push) | Proposto |
 | [0023](0023-ambiente-local-com-docker-compose.md) | Ambiente de desenvolvimento local com Docker Compose | Proposto |
 | [0024](0024-api-com-fastify.md) | API em Fastify | Aceito |
+| [0025](0025-orm-drizzle.md) | Drizzle como ORM e ferramenta de migrações | Aceito |
 
 ## Ainda sem ADR
 
