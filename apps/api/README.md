@@ -73,6 +73,7 @@ A integração Neon da Vercel cria `DATABASE_URL` (com pooling, usada pela API) 
 ## Decisões e cuidados
 
 - **Só um ponto de entrada:** a Vercel aceita `src/app.*`, `src/index.*` ou `src/server.*` como entrada. Por isso a montagem se chama `criar-app.ts`, e o único arquivo com esses nomes é `server.ts`. Não crie `app.ts` ou `index.ts` em `src/`.
-- **`criar-app.ts` separado de `server.ts`:** a mesma montagem serve para o servidor e para os testes.
+- **O `server.ts` importa `fastify` diretamente:** o build da Vercel só aceita como entrada um arquivo que importe `fastify` ele mesmo; importar por outro arquivo (como o `criar-app.ts`) não conta e o deploy falha com "No entrypoint found which imports fastify". Por isso o `server.ts` cria a instância com `Fastify(...)` e chama `configurarApp`.
+- **`criar-app.ts` separado de `server.ts`:** o `configurarApp` registra as features e serve para o servidor e para os testes (via `criarApp`).
 - **Erro em conexão ociosa do pool:** o pool do `pg` emite `error` quando o banco derruba uma conexão parada (reinício, suspensão do Neon). Esse evento é tratado em `config/database.ts`; sem isso, a API inteira cairia.
 - **Sem build ainda:** roda com `tsx`. O formato de build para a Vercel será definido no teste de deploy do Fastify ([ADR-0024](../../docs/adr/0024-api-com-fastify.md)).

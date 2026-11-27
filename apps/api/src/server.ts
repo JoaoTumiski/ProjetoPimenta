@@ -4,10 +4,14 @@
  * A Vercel detecta este arquivo (src/server.ts) e roda o app como uma
  * função; o padrão documentado por ela é chamar listen() normalmente,
  * sem export default. Por isso não há top-level await aqui.
+ *
+ * O Fastify é instanciado aqui, e não no criar-app.ts, porque o build da
+ * Vercel só aceita como entrada um arquivo que importe "fastify" diretamente.
  */
+import Fastify from "fastify";
 import { criarBanco } from "./config/database";
 import { carregarEnv } from "./config/env";
-import { criarApp } from "./criar-app";
+import { configurarApp } from "./criar-app";
 
 const env = carregarEnv();
 
@@ -15,7 +19,7 @@ const env = carregarEnv();
 const banco = criarBanco(env.DATABASE_URL, (erro) =>
   app.log.warn({ err: erro }, "Erro em conexão ociosa do Postgres"),
 );
-const app = criarApp({ banco, logger: true });
+const app = configurarApp(Fastify({ logger: true }), { banco });
 
 app.addHook("onClose", async () => {
   await banco.fechar();
