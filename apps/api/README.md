@@ -66,7 +66,9 @@ Configuração do projeto na Vercel:
 | Node.js | 24.x (vem do `engines` do `package.json`) |
 | Variáveis | `DATABASE_URL` (a integração do Neon cria sozinha) |
 
-A integração Neon da Vercel cria `DATABASE_URL` (com pooling, usada pela API) e `DATABASE_URL_UNPOOLED` (conexão direta, para migrações). Escolha a **mesma região** para o banco e para as funções (de preferência São Paulo).
+A integração Neon da Vercel cria `DATABASE_URL` (com pooling, usada pela API) e `DATABASE_URL_UNPOOLED` (conexão direta, para migrações). Ao conectar o banco, deixe o **Custom Prefix vazio**; com prefixo, as variáveis ganham outro nome e a API não sobe.
+
+A região das funções fica no [`vercel.json`](vercel.json) (`gru1`, São Paulo), a mesma do banco Neon. Assim não depende do painel e fica versionada.
 
 **Ainda não validado em deploy real:** ESM com `"type": "module"` e pacotes do workspace que exportam `.ts` (hoje a API não importa nenhum). O primeiro deploy confirma.
 
@@ -74,6 +76,7 @@ A integração Neon da Vercel cria `DATABASE_URL` (com pooling, usada pela API) 
 
 - **Só um ponto de entrada:** a Vercel aceita `src/app.*`, `src/index.*` ou `src/server.*` como entrada. Por isso a montagem se chama `criar-app.ts`, e o único arquivo com esses nomes é `server.ts`. Não crie `app.ts` ou `index.ts` em `src/`.
 - **O `server.ts` importa `fastify` diretamente:** o build da Vercel só aceita como entrada um arquivo que importe `fastify` ele mesmo; importar por outro arquivo (como o `criar-app.ts`) não conta e o deploy falha com "No entrypoint found which imports fastify". Por isso o `server.ts` cria a instância com `Fastify(...)` e chama `configurarApp`.
+- **TypeScript 6, não 7:** o build da Vercel faz typecheck usando a API JavaScript do TypeScript (`ts.sys`, `ts.readConfigFile`), que o TypeScript 7 (versão nativa) não oferece; com ele o deploy falha com `Cannot read properties of undefined (reading 'readFile')`. A versão fica no `package.json` da raiz. Só suba para a 7 quando a Vercel suportar.
 - **`criar-app.ts` separado de `server.ts`:** o `configurarApp` registra as features e serve para o servidor e para os testes (via `criarApp`).
 - **Erro em conexão ociosa do pool:** o pool do `pg` emite `error` quando o banco derruba uma conexão parada (reinício, suspensão do Neon). Esse evento é tratado em `config/database.ts`; sem isso, a API inteira cairia.
 - **Sem build ainda:** roda com `tsx`. O formato de build para a Vercel será definido no teste de deploy do Fastify ([ADR-0024](../../docs/adr/0024-api-com-fastify.md)).
