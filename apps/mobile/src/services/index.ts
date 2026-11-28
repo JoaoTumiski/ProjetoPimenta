@@ -9,20 +9,14 @@ import { reiniciarSimulacao } from "./mock/simulacao-atendimento";
  * variável de ambiente (ex.: EXPO_PUBLIC_FONTE_DE_DADOS=api) e a fonte HTTP
  * entra aqui, sem mudar telas nem hooks.
  */
-const fonteMock = criarFonteMock();
-export const fonteDeDados: FonteDeDados = fonteMock;
+export const fonteDeDados: FonteDeDados = criarFonteMock();
 
 /**
  * Atalhos que só existem no protótipo (ex.: recomeçar a linha do tempo
  * simulada). Com a API, vira null e as telas escondem esses botões.
  */
-export const ferramentasDoPrototipo: {
-  reiniciarLinhaDoTempo: () => void;
-  /** Faz o papel do lava-car respondendo a um pedido (ADR-0031). */
-  responderPedido: (agendamentoId: string, resposta: "confirmar" | "recusar") => void;
-} | null = {
+export const ferramentasDoPrototipo: { reiniciarLinhaDoTempo: () => void } | null = {
   reiniciarLinhaDoTempo: reiniciarSimulacao,
-  responderPedido: (id, resposta) => fonteMock.simularResposta(id, resposta),
 };
 
 export * from "./fonte-de-dados";

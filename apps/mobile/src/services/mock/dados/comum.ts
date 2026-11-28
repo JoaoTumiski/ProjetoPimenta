@@ -1,18 +1,23 @@
-import { calcularOrcamento, type Agendamento, type Carro, type LavaCar, type Servico } from "@pimenta/shared";
-import type { Cliente } from "../../fonte-de-dados";
+import { calcularOrcamento, type Agendamento, type Carro, type LavaCar, type Servico, type Usuario } from "@pimenta/shared";
 
 /**
  * Peças comuns dos dados fictícios. Cada lava-car (tenant) tem os seus
  * dados, como na API: o cliente só vê o que é do lava-car em que entrou.
  * As datas são relativas a hoje, para o protótipo sempre parecer atual.
  */
-export interface DadosDoLavaCar {
-  lavaCar: LavaCar;
-  /** O cliente fictício desse lava-car (qualquer e-mail e senha entram como ele). */
-  cliente: Cliente;
-  servicos: Servico[];
+export interface ClienteFicticio {
+  usuario: Usuario;
   carros: Carro[];
   agendamentos: Agendamento[];
+}
+
+export interface DadosDoLavaCar {
+  lavaCar: LavaCar;
+  /** Quem entra como equipe (e-mail começando com "equipe"). */
+  equipe: Usuario;
+  servicos: Servico[];
+  /** O primeiro é quem entra como cliente no protótipo; os outros dão movimento à agenda da equipe. */
+  clientes: ClienteFicticio[];
 }
 
 const hoje = new Date();

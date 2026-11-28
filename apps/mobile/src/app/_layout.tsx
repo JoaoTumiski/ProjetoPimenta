@@ -23,12 +23,14 @@ export default function LayoutRaiz() {
 
 /**
  * Cada grupo de telas só existe no estado certo: sem lava-car → Entrar;
- * com lava-car e sem login → Login; logado → abas. O Expo Router leva para a
- * primeira tela permitida sozinho quando o estado muda.
+ * com lava-car e sem login → Login; cliente → abas do cliente; equipe → abas
+ * da equipe (ADR-0033). O Expo Router leva para a primeira tela permitida
+ * sozinho quando o estado muda.
  */
 function Navegacao() {
   const { lavaCar, sessao } = useSessao();
   const tema = useTema();
+  const papel = sessao?.usuario.papel ?? null;
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
@@ -38,7 +40,10 @@ function Navegacao() {
       <Stack.Protected guard={lavaCar !== null && sessao === null}>
         <Stack.Screen name="login" />
       </Stack.Protected>
-      <Stack.Protected guard={sessao !== null}>
+      <Stack.Protected guard={papel === "equipe"}>
+        <Stack.Screen name="(equipe)" />
+      </Stack.Protected>
+      <Stack.Protected guard={papel === "cliente"}>
         <Stack.Screen name="(abas)" />
         <Stack.Screen name="atendimento/[id]" options={cabecalho(tema, "Acompanhar lavagem")} />
         <Stack.Screen name="carro/novo" options={cabecalho(tema, "Novo carro")} />

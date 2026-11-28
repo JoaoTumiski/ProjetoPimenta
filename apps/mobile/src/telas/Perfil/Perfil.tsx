@@ -1,18 +1,18 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Alert, Linking, View } from "react-native";
-import { Botao, Cartao, Tela, Texto } from "../../components";
+import { Alert, View } from "react-native";
+import { Botao, BotaoWhatsApp, Cartao, Tela, Texto } from "../../components";
 import { useSessao } from "../../features/auth/ProvedorSessao";
 import { LogoLavaCar } from "../../features/lava-car/components/LogoLavaCar";
 import { useTema } from "../../features/lava-car/tema";
 import { ferramentasDoPrototipo } from "../../services";
 
-/** Dados do cliente, o lava-car em que ele está e as saídas (trocar de lava-car, sair). */
+/** Dados de quem entrou (cliente ou equipe), o lava-car e as saídas (trocar de lava-car, sair). */
 export function Perfil() {
   const tema = useTema();
   const { sessao, lavaCar, sair, trocarLavaCar } = useSessao();
   if (!sessao || !lavaCar) return null;
 
-  const telefone = lavaCar.telefone;
+  const ehCliente = sessao.usuario.papel === "cliente";
 
   const confirmarSaida = () =>
     Alert.alert("Sair da conta?", "Você vai precisar entrar de novo com e-mail e senha.", [
@@ -44,10 +44,15 @@ export function Perfil() {
           <Ionicons name="person" size={26} color={tema.cores.primaria} />
         </View>
         <View style={{ flex: 1, gap: 2 }}>
-          <Texto variante="destaque">{sessao.cliente.nome}</Texto>
+          <Texto variante="destaque">{sessao.usuario.nome}</Texto>
           <Texto variante="legenda" cor="textoSuave">
-            {sessao.cliente.email}
+            {sessao.usuario.email}
           </Texto>
+          {sessao.usuario.papel === "equipe" ? (
+            <Texto variante="legenda" cor="primaria" style={{ fontWeight: "600" }}>
+              Equipe do lava-car
+            </Texto>
+          ) : null}
         </View>
       </Cartao>
 
@@ -63,11 +68,10 @@ export function Perfil() {
               </Texto>
             </View>
           </View>
-          {telefone ? (
-            <Botao
-              titulo={`Ligar · ${telefone}`}
-              variante="secundario"
-              onPress={() => void Linking.openURL(`tel:${telefone.replace(/\D/g, "")}`)}
+          {ehCliente ? (
+            <BotaoWhatsApp
+              telefone={lavaCar.telefone}
+              mensagem={`Olá! Sou cliente do ${lavaCar.nome} pelo app.`}
             />
           ) : null}
         </Cartao>

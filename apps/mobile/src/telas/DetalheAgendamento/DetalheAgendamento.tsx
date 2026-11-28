@@ -1,7 +1,7 @@
 import { formatarDiaEHora, formatarEndereco, nomeDoCarro, podeCancelar, PRAZO_RESPOSTA_HORAS } from "@pimenta/shared";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ActivityIndicator, Alert, Linking, View } from "react-native";
-import { Botao, Cartao, Tela, Texto } from "../../components";
+import { ActivityIndicator, Alert, View } from "react-native";
+import { Botao, BotaoWhatsApp, Cartao, Tela, Texto } from "../../components";
 import { InfoAgendamento } from "../../features/agendamento/components/InfoAgendamento";
 import { ResumoValores } from "../../features/agendamento/components/ResumoValores";
 import { SeloStatus } from "../../features/agendamento/components/SeloStatus";
@@ -9,7 +9,7 @@ import { useAgendamentos, useCancelarAgendamento } from "../../features/agendame
 import { useSessao } from "../../features/auth/ProvedorSessao";
 import { useCarros } from "../../features/carros/hooks/useCarros";
 import { useTema } from "../../features/lava-car/tema";
-import { ferramentasDoPrototipo, mensagemDeErro } from "../../services";
+import { mensagemDeErro } from "../../services";
 
 /**
  * Um agendamento com tudo o que foi combinado, o que o status significa
@@ -46,8 +46,6 @@ export function DetalheAgendamento() {
   const pendente = agendamento.status === "pendente";
   const cancelavel = podeCancelar(agendamento, prazo);
   const quando = formatarDiaEHora(agendamento.inicio);
-  const telefone = lavaCar.telefone;
-  const prototipo = ferramentasDoPrototipo;
 
   const confirmarCancelamento = () =>
     Alert.alert(
@@ -124,41 +122,14 @@ export function DetalheAgendamento() {
       ) : null}
       {cancelar.error ? <Texto cor="erro">{mensagemDeErro(cancelar.error)}</Texto> : null}
 
-      {telefone && (pendente || agendamento.status === "confirmado") ? (
-        <Botao
-          titulo={`Ligar para o lava-car · ${telefone}`}
-          variante="texto"
-          onPress={() => void Linking.openURL(`tel:${telefone.replace(/\D/g, "")}`)}
+      {pendente || agendamento.status === "confirmado" ? (
+        <BotaoWhatsApp
+          titulo="Falar com o lava-car"
+          telefone={lavaCar.telefone}
+          mensagem={`Olá! Sobre meu agendamento de ${quando}${carro ? ` (${nomeDoCarro(carro)})` : ""}.`}
         />
       ) : null}
 
-      {prototipo && pendente ? (
-        <Cartao style={{ gap: tema.espacos.sm, borderStyle: "dashed" }}>
-          <Texto variante="legenda" cor="textoSuave">
-            Só no protótipo: faça o papel do lava-car. Sem resposta, ele confirma sozinho em uns 20 segundos.
-          </Texto>
-          <View style={{ flexDirection: "row", gap: tema.espacos.sm }}>
-            <Botao
-              titulo="Confirmar"
-              variante="secundario"
-              style={{ flex: 1 }}
-              onPress={() => {
-                prototipo.responderPedido(agendamento.id, "confirmar");
-                void agendamentos.refetch();
-              }}
-            />
-            <Botao
-              titulo="Recusar"
-              variante="secundario"
-              style={{ flex: 1 }}
-              onPress={() => {
-                prototipo.responderPedido(agendamento.id, "recusar");
-                void agendamentos.refetch();
-              }}
-            />
-          </View>
-        </Cartao>
-      ) : null}
     </Tela>
   );
 }

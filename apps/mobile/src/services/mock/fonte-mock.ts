@@ -1,72 +1,85 @@
 import {
   calcularOrcamento,
+  carroJaTemHorario,
   codigoLavaCarSchema,
+  MOTIVO_SEM_RESPOSTA,
   novoAgendamentoSchema,
   novoCarroSchema,
-  carroJaTemHorario,
-  MOTIVO_SEM_RESPOSTA,
-  MOTIVOS_RECUSA,
   ocupaVaga,
   paraDataLocal,
   pedidoExpirou,
   podeCancelar,
+  recusaSchema,
   type Agendamento,
   type Carro,
   type HorarioDisponivel,
+  type ItemDaAgenda,
   type NovoAgendamento,
   type Orcamento,
+  type Usuario,
 } from "@pimenta/shared";
 import { ErroDeNegocio, type FonteDeDados } from "../fonte-de-dados";
-import { LAVA_CARS, type DadosDoLavaCar } from "./dados";
+import { LAVA_CARS, type ClienteFicticio, type DadosDoLavaCar } from "./dados";
 import { simularAtendimento } from "./simulacao-atendimento";
 
 const HORARIOS_DO_DIA = [8, 9, 10, 11, 13, 14, 15, 16, 17];
 const ANTECEDENCIA_MINIMA_MS = 2 * 60 * 60 * 1000;
-
-/** O lava-car fictício confirma sozinho o pedido depois desse tempo (ADR-0031). */
-export const CONFIRMACAO_AUTOMATICA_MS = 20_000;
 
 export interface OpcoesFonteMock {
   /** Atraso simulado de rede, para o protótipo mostrar os estados de carregando. */
   latenciaMs?: number;
 }
 
-/** A fonte fictícia mais o que só existe no protótipo: fazer o papel do lava-car. */
-export interface FonteMock extends FonteDeDados {
-  /** O lava-car fictício responde a um pedido pendente agora. */
-  simularResposta(agendamentoId: string, resposta: "confirmar" | "recusar"): void;
-}
-
 /**
  * Fonte de dados fictícia, em memória. Cada lava-car tem o seu "banco", e o
- * login escolhe qual está em uso, como o token faz na API (ADR-0015). Cada
- * chamada devolve cópias, para as telas não alterarem o "banco" sem querer.
- * Recarregar o app volta ao início.
+ * login escolhe qual está em uso e quem é o usuário, como o token faz na API
+ * (ADR-0015). Cliente e equipe no mesmo celular enxergam o mesmo "banco": dá
+ * para pedir como cliente e confirmar como equipe. Cada chamada devolve
+ * cópias, para as telas não alterarem o "banco" sem querer. Recarregar o app
+ * volta ao início.
  */
-export function criarFonteMock({ latenciaMs = 400 }: OpcoesFonteMock = {}): FonteMock {
+export function criarFonteMock({ latenciaMs = 400 }: OpcoesFonteMock = {}): FonteDeDados {
   const bancos = new Map(LAVA_CARS.map((dados) => [dados.lavaCar.id, copiar(dados)]));
-  let daSessao: DadosDoLavaCar | null = null;
-  /** Quando cada pedido pendente foi visto pela primeira vez (para a confirmação automática). */
-  const pendenteDesde = new Map<string, number>();
+  let sessao: { dados: DadosDoLavaCar; usuario: Usuario } | null = null;
 
   /**
-   * Dados do lava-car em que o cliente entrou, com os pedidos pendentes em
-   * dia: expirados viram recusados e os antigos o lava-car fictício confirma.
-   * Na API, a expiração é do servidor; a confirmação, da equipe.
+   * Dados do lava-car da sessão, com os pedidos pendentes em dia: sem
+   * resposta até 1h antes, viram recusados (ADR-0031). Na API, quem faz isso
+   * é o servidor.
    */
-  const banco = (agora = Date.now()): DadosDoLavaCar => {
-    if (!daSessao) throw new ErroDeNegocio("Entre na sua conta de novo.");
-    for (const agendamento of daSessao.agendamentos) {
-      if (agendamento.status !== "pendente") continue;
-      if (pedidoExpirou(agendamento, new Date(agora))) {
+  const banco = (): DadosDoLavaCar => {
+    if (!sessao) throw new ErroDeNegocio("Entre na sua conta de novo.");
+    const agora = new Date();
+    for (const agendamento of todosOsAgendamentos(sessao.dados)) {
+      if (pedidoExpirou(agendamento, agora)) {
         Object.assign(agendamento, { status: "recusado", motivoRecusa: MOTIVO_SEM_RESPOSTA });
-        continue;
       }
-      const desde = pendenteDesde.get(agendamento.id) ?? agora;
-      pendenteDesde.set(agendamento.id, desde);
-      if (agora - desde >= CONFIRMACAO_AUTOMATICA_MS) agendamento.status = "confirmado";
     }
-    return daSessao;
+    return sessao.dados;
+  };
+
+  /** O cliente da sessão, com os carros e agendamentos dele. */
+  const doCliente = (): ClienteFicticio & { dados: DadosDoLavaCar } => {
+    const dados = banco();
+    const cliente = dados.clientes.find((c) => c.usuario.id === sessao?.usuario.id);
+    if (!cliente) throw new ErroDeNegocio("Só clientes fazem isso.");
+    return { ...cliente, dados };
+  };
+
+  /** Os dados do lava-car, desde que quem entrou seja da equipe. */
+  const daEquipe = (): DadosDoLavaCar => {
+    const dados = banco();
+    if (sessao?.usuario.papel !== "equipe") throw new ErroDeNegocio("Só a equipe do lava-car faz isso.");
+    return dados;
+  };
+
+  /** Pedido pendente que a equipe vai responder. */
+  const pedidoPendente = (agendamentoId: string): Agendamento => {
+    const agendamento = todosOsAgendamentos(daEquipe()).find((a) => a.id === agendamentoId);
+    if (!agendamento) throw new ErroDeNegocio("Pedido não encontrado.");
+    if (agendamento.status === "cancelado") throw new ErroDeNegocio("O cliente cancelou esse pedido.");
+    if (agendamento.status !== "pendente") throw new ErroDeNegocio("Esse pedido já foi respondido.");
+    return agendamento;
   };
 
   const responder = <T>(valor: T): Promise<T> =>
@@ -84,7 +97,9 @@ export function criarFonteMock({ latenciaMs = 400 }: OpcoesFonteMock = {}): Font
     },
 
     auth: {
-      // Protótipo: aceita qualquer e-mail e senha preenchidos (ADR-0019 entra com a API).
+      // Protótipo: qualquer e-mail e senha entram. E-mail começando com "equipe"
+      // entra como a equipe do lava-car; o resto, como o cliente principal.
+      // Na API, o papel vem da conta (ADR-0019).
       entrar: async (lavaCarId, email, senha) => {
         if (!email.trim() || !senha) {
           throw new ErroDeNegocio("Preencha e-mail e senha.");
@@ -93,15 +108,16 @@ export function criarFonteMock({ latenciaMs = 400 }: OpcoesFonteMock = {}): Font
         if (!dados) {
           throw new ErroDeNegocio("Lava-car não encontrado.");
         }
-        daSessao = dados;
-        return responder({ cliente: { ...dados.cliente, email: email.trim() }, token: "token-ficticio" });
+        const usuario = email.trim().toLowerCase().startsWith("equipe") ? dados.equipe : dados.clientes[0]!.usuario;
+        sessao = { dados, usuario };
+        return responder({ usuario: { ...usuario, email: email.trim() }, token: "token-ficticio" });
       },
     },
 
     carros: {
-      listar: async () => responder(banco().carros),
+      listar: async () => responder(doCliente().carros),
       adicionar: async (pedido) => {
-        const { carros } = banco();
+        const { carros } = doCliente();
         const novo = validar(novoCarroSchema, pedido, "Dados do carro inválidos.");
         if (carros.some((c) => c.placa === novo.placa)) {
           throw new ErroDeNegocio("Você já cadastrou um carro com essa placa.");
@@ -115,16 +131,17 @@ export function criarFonteMock({ latenciaMs = 400 }: OpcoesFonteMock = {}): Font
     servicos: { listar: async () => responder(banco().servicos.filter((servico) => servico.ativo)) },
 
     agenda: {
-      horariosDisponiveis: async (data) => responder(gerarHorarios(data, banco().agendamentos)),
-      listarAgendamentos: async () => responder(banco().agendamentos),
+      // As vagas contam os pedidos de todos os clientes do lava-car.
+      horariosDisponiveis: async (data) => responder(gerarHorarios(data, todosOsAgendamentos(banco()))),
+      listarAgendamentos: async () => responder(doCliente().agendamentos),
       agendar: async (pedido) => {
-        const { carros, servicos: catalogo, agendamentos, lavaCar } = banco();
+        const { carros, agendamentos, dados } = doCliente();
         const novo: NovoAgendamento = validar(novoAgendamentoSchema, pedido, "Dados do agendamento inválidos.");
         const carro = carros.find((c) => c.id === novo.carroId);
         if (!carro) {
           throw new ErroDeNegocio("Carro não encontrado.");
         }
-        const servicos = novo.servicoIds.map((id) => catalogo.find((s) => s.id === id && s.ativo));
+        const servicos = novo.servicoIds.map((id) => dados.servicos.find((s) => s.id === id && s.ativo));
         if (servicos.some((servico) => servico === undefined)) {
           throw new ErroDeNegocio("Um dos serviços não está mais disponível.");
         }
@@ -133,10 +150,10 @@ export function criarFonteMock({ latenciaMs = 400 }: OpcoesFonteMock = {}): Font
             servicos: servicos.filter((servico) => servico !== undefined),
             porte: carro.porte,
             tipoAtendimento: novo.tipoAtendimento,
-            taxaBuscaDoLavaCar: lavaCar.taxaBuscaCentavos,
+            taxaBuscaDoLavaCar: dados.lavaCar.taxaBuscaCentavos,
           }),
         );
-        const horario = gerarHorarios(paraDataLocal(novo.inicio), agendamentos).find(
+        const horario = gerarHorarios(paraDataLocal(novo.inicio), todosOsAgendamentos(dados)).find(
           (h) => h.inicio === novo.inicio,
         );
         if (!horario || horario.vagas === 0) {
@@ -163,15 +180,14 @@ export function criarFonteMock({ latenciaMs = 400 }: OpcoesFonteMock = {}): Font
         return responder(agendamento);
       },
       cancelar: async (id) => {
-        const { agendamentos, lavaCar } = banco();
+        const { agendamentos, dados } = doCliente();
         const agendamento = agendamentos.find((a) => a.id === id);
         if (!agendamento) {
           throw new ErroDeNegocio("Agendamento não encontrado.");
         }
-        if (!podeCancelar(agendamento, lavaCar.prazoCancelamentoHoras)) {
-          throw new ErroDeNegocio(
-            `Só dá para cancelar pelo app até ${lavaCar.prazoCancelamentoHoras}h antes. Fale com o lava-car.`,
-          );
+        const prazo = dados.lavaCar.prazoCancelamentoHoras;
+        if (!podeCancelar(agendamento, prazo)) {
+          throw new ErroDeNegocio(`Só dá para cancelar pelo app até ${prazo}h antes. Fale com o lava-car.`);
         }
         agendamento.status = "cancelado";
         return responder(agendamento);
@@ -180,7 +196,10 @@ export function criarFonteMock({ latenciaMs = 400 }: OpcoesFonteMock = {}): Font
 
     atendimentos: {
       buscar: async (id) => {
-        const agendamento = banco().agendamentos.find((a) => a.atendimentoId === id);
+        // O cliente só vê os próprios; a equipe, todos do lava-car.
+        const agendamentos =
+          sessao?.usuario.papel === "equipe" ? todosOsAgendamentos(daEquipe()) : doCliente().agendamentos;
+        const agendamento = agendamentos.find((a) => a.atendimentoId === id);
         if (!agendamento) {
           throw new ErroDeNegocio("Atendimento não encontrado.");
         }
@@ -188,17 +207,35 @@ export function criarFonteMock({ latenciaMs = 400 }: OpcoesFonteMock = {}): Font
       },
     },
 
-    simularResposta: (agendamentoId, resposta) => {
-      const agendamento = banco().agendamentos.find((a) => a.id === agendamentoId);
-      if (agendamento?.status !== "pendente") return;
-      Object.assign(
-        agendamento,
-        resposta === "confirmar"
-          ? { status: "confirmado" }
-          : { status: "recusado", motivoRecusa: MOTIVOS_RECUSA[0] },
-      );
+    equipe: {
+      listarAgenda: async () => {
+        const itens: ItemDaAgenda[] = daEquipe().clientes.flatMap(({ usuario, carros, agendamentos }) =>
+          agendamentos.map((agendamento) => ({
+            agendamento,
+            cliente: { id: usuario.id, nome: usuario.nome, telefone: usuario.telefone },
+            carro: carros.find((c) => c.id === agendamento.carroId)!,
+          })),
+        );
+        itens.sort((a, b) => a.agendamento.inicio.localeCompare(b.agendamento.inicio));
+        return responder(itens);
+      },
+      confirmar: async (agendamentoId) => {
+        const agendamento = pedidoPendente(agendamentoId);
+        agendamento.status = "confirmado";
+        return responder(agendamento);
+      },
+      recusar: async (agendamentoId, motivo) => {
+        const recusa = validar(recusaSchema, { motivo }, "Escreva o motivo da recusa.");
+        const agendamento = pedidoPendente(agendamentoId);
+        Object.assign(agendamento, { status: "recusado", motivoRecusa: recusa.motivo });
+        return responder(agendamento);
+      },
     },
   };
+}
+
+function todosOsAgendamentos(dados: DadosDoLavaCar): Agendamento[] {
+  return dados.clientes.flatMap((cliente) => cliente.agendamentos);
 }
 
 /** O cálculo do shared lança Error comum; aqui ele vira mensagem para o cliente. */

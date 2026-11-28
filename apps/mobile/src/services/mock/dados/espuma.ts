@@ -3,9 +3,9 @@ import { dataHoraRelativa, minutosAtras, valores, type DadosDoLavaCar } from "./
 
 /**
  * Espuma Lava Rápido, em Cascavel: outro tema, outro catálogo, **não faz
- * busca** (só "Eu levo o carro") e cancelamento até 24h antes. O cliente tem
- * um carro só, que já vem escolhido no Agendar. A próxima lavagem é um pedido
- * aguardando confirmação, que o lava-car fictício confirma sozinho.
+ * busca** (só "Eu levo o carro") e cancelamento até 24h antes. O cliente
+ * Bruno tem um carro só, que já vem escolhido no Agendar, e um pedido
+ * esperando a equipe responder.
  */
 
 const lavaCar: LavaCar = {
@@ -57,48 +57,125 @@ const servicos: Servico[] = [
   },
 ];
 
-const carros: Carro[] = [
-  {
-    id: "a2b2c3d4-0001-4a00-8000-000000000001",
-    apelido: "Picape da fazenda",
-    marca: "Fiat",
-    modelo: "Strada",
-    cor: "Branca",
-    placa: "RTY5U67",
-    porte: "medio",
-  },
-];
+const [tradicional, comCera, aspiracao] = servicos as [Servico, Servico, Servico, Servico, Servico];
 
-/** Atendimento sem busca acontecendo agora (fluxo curto: fila → lavando → pronto). */
+const strada: Carro = {
+  id: "a2b2c3d4-0001-4a00-8000-000000000001",
+  apelido: "Picape da fazenda",
+  marca: "Fiat",
+  modelo: "Strada",
+  cor: "Branca",
+  placa: "RTY5U67",
+  porte: "medio",
+};
+const kwid: Carro = {
+  id: "a2b2c3d4-0002-4a00-8000-000000000002",
+  apelido: null,
+  marca: "Renault",
+  modelo: "Kwid",
+  cor: "Vermelho",
+  placa: "CVL2K34",
+  porte: "pequeno",
+};
+const s10: Carro = {
+  id: "a2b2c3d4-0003-4a00-8000-000000000003",
+  apelido: null,
+  marca: "Chevrolet",
+  modelo: "S10",
+  cor: "Prata",
+  placa: "OES8M90",
+  porte: "grande",
+};
+
+/** Atendimento sem busca do Bruno acontecendo agora (fluxo curto: fila → lavando → pronto). */
 export const ATENDIMENTO_ESPUMA_ID = "d2b2c3d4-0001-4d00-8000-000000000001";
+
+const semResposta = { endereco: null, atendimentoId: null, motivoRecusa: null } as const;
 
 export const ESPUMA: DadosDoLavaCar = {
   lavaCar,
-  cliente: { id: "5d0e1f2a-3b4c-4d5e-8f60-718293a4b5c7", nome: "Bruno Lima", email: "bruno@exemplo.com" },
+  equipe: {
+    id: "5d0e1f2a-3b4c-4d5e-8f60-0000000000e2",
+    nome: "Fernanda Luz",
+    email: "equipe@espuma.com",
+    telefone: "(45) 98888-0001",
+    papel: "equipe",
+  },
   servicos,
-  carros,
-  agendamentos: [
+  clientes: [
     {
-      id: "e2b2c3d4-0001-4e00-8000-000000000001",
-      carroId: carros[0]!.id,
-      ...valores(lavaCar, carros[0]!, [servicos[1]!, servicos[2]!], "sem_busca"),
-      tipoAtendimento: "sem_busca",
-      inicio: minutosAtras(5),
-      status: "em_andamento",
-      endereco: null,
-      atendimentoId: ATENDIMENTO_ESPUMA_ID,
-      motivoRecusa: null,
+      usuario: {
+        id: "5d0e1f2a-3b4c-4d5e-8f60-718293a4b5c7",
+        nome: "Bruno Lima",
+        email: "bruno@exemplo.com",
+        telefone: "(45) 98111-2233",
+        papel: "cliente",
+      },
+      carros: [strada],
+      agendamentos: [
+        {
+          id: "e2b2c3d4-0001-4e00-8000-000000000001",
+          carroId: strada.id,
+          ...valores(lavaCar, strada, [comCera, aspiracao], "sem_busca"),
+          tipoAtendimento: "sem_busca",
+          inicio: minutosAtras(5),
+          status: "em_andamento",
+          endereco: null,
+          atendimentoId: ATENDIMENTO_ESPUMA_ID,
+          motivoRecusa: null,
+        },
+        {
+          id: "e2b2c3d4-0002-4e00-8000-000000000002",
+          carroId: strada.id,
+          ...valores(lavaCar, strada, [tradicional], "sem_busca"),
+          tipoAtendimento: "sem_busca",
+          inicio: dataHoraRelativa(5, 14),
+          status: "pendente",
+          ...semResposta,
+        },
+      ],
     },
     {
-      id: "e2b2c3d4-0002-4e00-8000-000000000002",
-      carroId: carros[0]!.id,
-      ...valores(lavaCar, carros[0]!, [servicos[0]!], "sem_busca"),
-      tipoAtendimento: "sem_busca",
-      inicio: dataHoraRelativa(5, 14),
-      status: "pendente",
-      endereco: null,
-      atendimentoId: null,
-      motivoRecusa: null,
+      usuario: {
+        id: "5d0e1f2a-3b4c-4d5e-8f60-0000000000c2",
+        nome: "Carla Mendes",
+        email: "carla@exemplo.com",
+        telefone: "(45) 98222-3344",
+        papel: "cliente",
+      },
+      carros: [kwid],
+      agendamentos: [
+        {
+          id: "e2b2c3d4-0003-4e00-8000-000000000003",
+          carroId: kwid.id,
+          ...valores(lavaCar, kwid, [tradicional, aspiracao], "sem_busca"),
+          tipoAtendimento: "sem_busca",
+          inicio: dataHoraRelativa(1, 10),
+          status: "pendente",
+          ...semResposta,
+        },
+      ],
+    },
+    {
+      usuario: {
+        id: "5d0e1f2a-3b4c-4d5e-8f60-0000000000c3",
+        nome: "Pedro Rocha",
+        email: "pedro@exemplo.com",
+        telefone: null,
+        papel: "cliente",
+      },
+      carros: [s10],
+      agendamentos: [
+        {
+          id: "e2b2c3d4-0004-4e00-8000-000000000004",
+          carroId: s10.id,
+          ...valores(lavaCar, s10, [comCera], "sem_busca"),
+          tipoAtendimento: "sem_busca",
+          inicio: dataHoraRelativa(2, 9),
+          status: "confirmado",
+          ...semResposta,
+        },
+      ],
     },
   ],
 };

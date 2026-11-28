@@ -4,8 +4,9 @@ import {
   carroSchema,
   lavaCarSchema,
   servicoSchema,
+  usuarioSchema,
 } from "@pimenta/shared";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { ErroDeNegocio } from "../../src/services/fonte-de-dados";
 import {
   ATENDIMENTO_BRILHO_ID,
@@ -15,27 +16,34 @@ import {
   ESPUMA,
   LAVA_CARS,
 } from "../../src/services/mock/dados";
-import { CONFIRMACAO_AUTOMATICA_MS, criarFonteMock } from "../../src/services/mock/fonte-mock";
+import { criarFonteMock } from "../../src/services/mock/fonte-mock";
 import { INTERVALO_MS, reiniciarSimulacao, simularAtendimento } from "../../src/services/mock/simulacao-atendimento";
 
-/** Fonte sem atraso, já logada no lava-car informado. */
-async function fonteLogada(dados = BRILHO) {
+const JOAO = BRILHO.clientes[0]!;
+const BRUNO = ESPUMA.clientes[0]!;
+
+/** Fonte sem atraso, já logada no lava-car informado (como cliente, salvo pedido). */
+async function fonteLogada(dados = BRILHO, papel: "cliente" | "equipe" = "cliente") {
   const fonte = criarFonteMock({ latenciaMs: 0 });
-  await fonte.auth.entrar(dados.lavaCar.id, "cliente@exemplo.com", "senha");
+  await fonte.auth.entrar(dados.lavaCar.id, papel === "equipe" ? "equipe@exemplo.com" : "cliente@exemplo.com", "senha");
   return fonte;
 }
 
 describe("dados fictícios seguem os contratos do @pimenta/shared", () => {
   it.each(LAVA_CARS.map((dados) => [dados.lavaCar.codigo, dados] as const))("%s é válido", (_, dados) => {
     expect(() => lavaCarSchema.parse(dados.lavaCar)).not.toThrow();
-    dados.carros.forEach((carro) => expect(() => carroSchema.parse(carro)).not.toThrow());
+    expect(() => usuarioSchema.parse(dados.equipe)).not.toThrow();
     dados.servicos.forEach((servico) => expect(() => servicoSchema.parse(servico)).not.toThrow());
-    dados.agendamentos.forEach((a) => expect(() => agendamentoSchema.parse(a)).not.toThrow());
+    for (const cliente of dados.clientes) {
+      expect(() => usuarioSchema.parse(cliente.usuario)).not.toThrow();
+      cliente.carros.forEach((carro) => expect(() => carroSchema.parse(carro)).not.toThrow());
+      cliente.agendamentos.forEach((a) => expect(() => agendamentoSchema.parse(a)).not.toThrow());
+    }
   });
 });
 
 describe("simulação da linha do tempo", () => {
-  const agendamento = BRILHO.agendamentos[0]!;
+  const agendamento = JOAO.agendamentos[0]!;
 
   it("começa na primeira etapa e avança uma a cada intervalo", () => {
     reiniciarSimulacao();
@@ -66,8 +74,8 @@ describe("fonte fictícia", () => {
     const brilho = await fonteLogada(BRILHO);
     const espuma = await fonteLogada(ESPUMA);
 
-    expect((await brilho.carros.listar()).map((c) => c.placa)).toEqual(BRILHO.carros.map((c) => c.placa));
-    expect((await espuma.carros.listar()).map((c) => c.placa)).toEqual(ESPUMA.carros.map((c) => c.placa));
+    expect((await brilho.carros.listar()).map((c) => c.placa)).toEqual(JOAO.carros.map((c) => c.placa));
+    expect((await espuma.carros.listar()).map((c) => c.placa)).toEqual(BRUNO.carros.map((c) => c.placa));
     expect((await espuma.servicos.listar()).map((s) => s.id)).toEqual(ESPUMA.servicos.map((s) => s.id));
     expect(await espuma.atendimentos.buscar(ATENDIMENTO_ESPUMA_ID)).toMatchObject({ tipoAtendimento: "sem_busca" });
     await expect(espuma.atendimentos.buscar(ATENDIMENTO_BRILHO_ID)).rejects.toBeInstanceOf(ErroDeNegocio);
@@ -81,7 +89,7 @@ describe("fonte fictícia", () => {
     const f = await fonteLogada();
     const amanha = dataRelativa(1);
     const [horario] = (await f.agenda.horariosDisponiveis(amanha)).filter((h) => h.vagas > 0);
-    const carro = BRILHO.carros[1]!; // grande
+    const carro = JOAO.carros[1]!; // grande
     const [lavagem, cera] = [BRILHO.servicos[1]!, BRILHO.servicos[2]!];
 
     const agendamento = await f.agenda.agendar({
@@ -106,7 +114,7 @@ describe("fonte fictícia", () => {
 
     await expect(
       f.agenda.agendar({
-        carroId: ESPUMA.carros[0]!.id,
+        carroId: BRUNO.carros[0]!.id,
         servicoIds: [ESPUMA.servicos[0]!.id],
         tipoAtendimento: "com_busca",
         inicio: horario!.inicio,
@@ -121,7 +129,7 @@ describe("fonte fictícia", () => {
 
     await expect(
       f.agenda.agendar({
-        carroId: BRILHO.carros[0]!.id,
+        carroId: JOAO.carros[0]!.id,
         servicoIds: [BRILHO.servicos[0]!.id],
         tipoAtendimento: "sem_busca",
         inicio: lotado!.inicio,
@@ -134,7 +142,7 @@ describe("fonte fictícia", () => {
     const f = await fonteLogada();
     const carros = await f.carros.listar();
     carros[0]!.modelo = "Alterado";
-    expect((await f.carros.listar())[0]!.modelo).toBe(BRILHO.carros[0]!.modelo);
+    expect((await f.carros.listar())[0]!.modelo).toBe(JOAO.carros[0]!.modelo);
   });
 });
 
@@ -144,8 +152,8 @@ describe("carros e serviços", () => {
     const novo = { apelido: null, marca: "Fiat", modelo: "Argo", cor: "Branco", placa: "QWE4R56", porte: "medio" as const };
 
     await f.carros.adicionar(novo);
-    expect(await f.carros.listar()).toHaveLength(BRILHO.carros.length + 1);
-    await expect(f.carros.adicionar({ ...novo, placa: BRILHO.carros[0]!.placa })).rejects.toBeInstanceOf(
+    expect(await f.carros.listar()).toHaveLength(JOAO.carros.length + 1);
+    await expect(f.carros.adicionar({ ...novo, placa: JOAO.carros[0]!.placa })).rejects.toBeInstanceOf(
       ErroDeNegocio,
     );
   });
@@ -157,7 +165,7 @@ describe("carros e serviços", () => {
 
     await expect(
       f.agenda.agendar({
-        carroId: BRILHO.carros[1]!.id, // grande
+        carroId: JOAO.carros[1]!.id, // grande
         servicoIds: [soPequenoEMedio.id],
         tipoAtendimento: "sem_busca",
         inicio: horario!.inicio,
@@ -170,7 +178,7 @@ describe("carros e serviços", () => {
     const f = await fonteLogada();
     const [horario] = (await f.agenda.horariosDisponiveis(dataRelativa(2))).filter((h) => h.vagas > 0);
     const agendamento = await f.agenda.agendar({
-      carroId: BRILHO.carros[0]!.id,
+      carroId: JOAO.carros[0]!.id,
       servicoIds: [BRILHO.servicos[0]!.id],
       tipoAtendimento: "sem_busca",
       inicio: horario!.inicio,
@@ -180,50 +188,79 @@ describe("carros e serviços", () => {
     expect((await f.agenda.cancelar(agendamento.id)).status).toBe("cancelado");
     const vagas = (await f.agenda.horariosDisponiveis(dataRelativa(2))).find((h) => h.inicio === horario!.inicio)!.vagas;
     expect(vagas).toBe(horario!.vagas);
-    await expect(f.agenda.cancelar(BRILHO.agendamentos[0]!.id)).rejects.toBeInstanceOf(ErroDeNegocio);
+    await expect(f.agenda.cancelar(JOAO.agendamentos[0]!.id)).rejects.toBeInstanceOf(ErroDeNegocio);
   });
 });
 
-describe("pedido confirmado pelo lava-car (ADR-0031)", () => {
-  afterEach(() => vi.restoreAllMocks());
 
-  async function pedirAmanha(f: Awaited<ReturnType<typeof fonteLogada>>, carroId = BRILHO.carros[0]!.id) {
+describe("equipe responde aos pedidos (ADR-0031)", () => {
+  /** Cliente e equipe no mesmo "celular": a mesma fonte, trocando de login. */
+  async function pedirComoCliente() {
+    const f = await fonteLogada(BRILHO, "cliente");
     const [horario] = (await f.agenda.horariosDisponiveis(dataRelativa(1))).filter((h) => h.vagas > 0);
-    return f.agenda.agendar({
-      carroId,
+    const pedido = await f.agenda.agendar({
+      carroId: JOAO.carros[0]!.id,
       servicoIds: [BRILHO.servicos[0]!.id],
       tipoAtendimento: "sem_busca",
       inicio: horario!.inicio,
       endereco: null,
     });
+    const comoEquipe = () => f.auth.entrar(BRILHO.lavaCar.id, "equipe@brilho.com", "x");
+    const comoCliente = () => f.auth.entrar(BRILHO.lavaCar.id, "joao@exemplo.com", "x");
+    return { f, pedido, comoEquipe, comoCliente };
   }
 
-  it("o lava-car fictício confirma sozinho depois de um tempo", async () => {
-    const f = await fonteLogada();
-    const pedido = await pedirAmanha(f);
-    const statusDe = async () => (await f.agenda.listarAgendamentos()).find((a) => a.id === pedido.id)!.status;
+  it("a equipe vê os pedidos de todos os clientes, com cliente e carro", async () => {
+    const f = await fonteLogada(BRILHO, "equipe");
+    const agenda = await f.equipe.listarAgenda();
+    const pendentes = agenda.filter((item) => item.agendamento.status === "pendente");
 
-    expect(await statusDe()).toBe("pendente");
-    const agora = Date.now();
-    vi.spyOn(Date, "now").mockReturnValue(agora + CONFIRMACAO_AUTOMATICA_MS + 1);
-    expect(await statusDe()).toBe("confirmado");
+    expect(new Set(agenda.map((item) => item.cliente.nome)).size).toBe(BRILHO.clientes.length);
+    expect(pendentes.length).toBeGreaterThan(0);
+    expect(pendentes[0]!.carro.placa).toMatch(/^[A-Z]{3}/);
   });
 
-  it("recusa simulada vem com motivo e libera a vaga", async () => {
-    const f = await fonteLogada();
-    const pedido = await pedirAmanha(f);
-    f.simularResposta(pedido.id, "recusar");
+  it("o cliente pede, a equipe confirma e o cliente vê confirmado", async () => {
+    const { f, pedido, comoEquipe, comoCliente } = await pedirComoCliente();
+    await comoEquipe();
+    await f.equipe.confirmar(pedido.id);
+    await expect(f.equipe.confirmar(pedido.id)).rejects.toThrow("já foi respondido");
 
+    await comoCliente();
+    expect((await f.agenda.listarAgendamentos()).find((a) => a.id === pedido.id)!.status).toBe("confirmado");
+  });
+
+  it("a recusa leva o motivo ao cliente e libera a vaga", async () => {
+    const { f, pedido, comoEquipe, comoCliente } = await pedirComoCliente();
+    await comoEquipe();
+    await expect(f.equipe.recusar(pedido.id, "  ")).rejects.toBeInstanceOf(ErroDeNegocio);
+    await f.equipe.recusar(pedido.id, "Equipamento em manutenção");
+
+    await comoCliente();
     const recusado = (await f.agenda.listarAgendamentos()).find((a) => a.id === pedido.id)!;
-    expect(recusado).toMatchObject({ status: "recusado", motivoRecusa: "Horário indisponível" });
-    expect(() => agendamentoSchema.parse(recusado)).not.toThrow();
+    expect(recusado).toMatchObject({ status: "recusado", motivoRecusa: "Equipamento em manutenção" });
     const vaga = (await f.agenda.horariosDisponiveis(dataRelativa(1))).find((h) => h.inicio === pedido.inicio)!;
     expect(vaga.vagas).toBe(2);
   });
 
+  it("cliente não usa as ações da equipe, e a equipe não responde pedido cancelado", async () => {
+    const { f, pedido, comoEquipe } = await pedirComoCliente();
+    await expect(f.equipe.listarAgenda()).rejects.toThrow("Só a equipe");
+    await f.agenda.cancelar(pedido.id);
+    await comoEquipe();
+    await expect(f.equipe.confirmar(pedido.id)).rejects.toThrow("cancelou");
+  });
+
   it("não deixa o mesmo carro pedir duas vezes o mesmo horário", async () => {
-    const f = await fonteLogada();
-    await pedirAmanha(f);
-    await expect(pedirAmanha(f)).rejects.toThrow("já tem um pedido nesse horário");
+    const { f, pedido } = await pedirComoCliente();
+    await expect(
+      f.agenda.agendar({
+        carroId: pedido.carroId,
+        servicoIds: [BRILHO.servicos[0]!.id],
+        tipoAtendimento: "sem_busca",
+        inicio: pedido.inicio,
+        endereco: null,
+      }),
+    ).rejects.toThrow("já tem um pedido nesse horário");
   });
 });

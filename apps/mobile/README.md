@@ -1,6 +1,6 @@
 # @pimenta/mobile
 
-App nativo em **Expo** (iOS e Android), único nas lojas e com a marca de cada lava-car ([ADR-0014](../../docs/adr/0014-app-nativo-unico-com-tema-por-tenant.md)). Hoje tem o fluxo completo do **cliente**, rodando com **dados fictícios** ([ADR-0032](../../docs/adr/0032-camada-de-dados-do-app-com-fonte-ficticia.md)); as telas da equipe entram depois, no mesmo app.
+App nativo em **Expo** (iOS e Android), único nas lojas e com a marca de cada lava-car ([ADR-0014](../../docs/adr/0014-app-nativo-unico-com-tema-por-tenant.md)). Tem o fluxo completo do **cliente** e o começo da **equipe** (pedidos para confirmar), no mesmo app, rodando com **dados fictícios** ([ADR-0032](../../docs/adr/0032-camada-de-dados-do-app-com-fonte-ficticia.md)).
 
 ## Rodar no celular (Expo Go)
 
@@ -26,12 +26,12 @@ Depois de instalar uma dependência nativa nova (ex.: `expo-location`), reinicie
 
 | Código | Lava-car | O que mostra |
 |--------|----------|--------------|
-| `BRILHO` | Foz do Iguaçu, azul | Dois carros, busca e entrega (R$ 15), lavagem com busca acontecendo agora, cancelamento até 2h antes |
-| `ESPUMA` | Cascavel, verde | Um carro só, **sem busca**, lavagem sem busca acontecendo agora, pedido aguardando confirmação, cancelamento até 24h antes |
+| `BRILHO` | Foz do Iguaçu, azul | Lava-car **Auto Brilho**, (45) 99928-6202. Cliente João, (46) 99984-9585, com dois carros, busca e entrega (R$ 15), lavagem com busca acontecendo agora, cancelamento até 2h antes. Outros 3 clientes com pedidos para a equipe |
+| `ESPUMA` | Cascavel, verde | Cliente Bruno com um carro só, **sem busca**, lavagem sem busca acontecendo agora, pedido aguardando confirmação, cancelamento até 24h antes. Outros 2 clientes |
 
-Qualquer e-mail e senha entram. Fechar o app volta tudo ao início. O link `pimenta://entrar?codigo=BRILHO` abre a tela Entrar com o código preenchido.
+Qualquer e-mail e senha entram **como cliente**; e-mail começando com `equipe` entra **como equipe**. Os botões **Sou cliente** e **Sou da equipe** no Login fazem isso direto. Cliente e equipe no mesmo celular enxergam os mesmos dados: dá para pedir como cliente, sair, confirmar como equipe e voltar. Fechar o app volta tudo ao início. O link `pimenta://entrar?codigo=BRILHO` abre a tela Entrar com o código preenchido.
 
-O que só existe no protótipo: a linha do tempo anda sozinha (8 s por etapa, "Recomeçar demonstração"), o lava-car confirma o pedido sozinho em 20 s e o detalhe de um pedido pendente tem os botões **Confirmar** e **Recusar** para fazer o papel do lava-car.
+O que só existe no protótipo: os atalhos do Login e a linha do tempo dos exemplos "acontecendo agora" andando sozinha (8 s por etapa, "Recomeçar demonstração").
 
 ## Telas
 
@@ -46,6 +46,8 @@ O que só existe no protótipo: a linha do tempo anda sozinha (8 s por etapa, "R
 | `agendamento/[id]` | `DetalheAgendamento` | Status, valores, cancelar e (no protótipo) responder como lava-car |
 | `atendimento/[id]` | `Atendimento` | Linha do tempo estilo iFood ([ADR-0017](../../docs/adr/0017-linha-do-tempo-fixa-para-todos.md)) |
 | `carro/novo` | `NovoCarro` | Cadastro de carro |
+| `(equipe)/pedidos` | `Pedidos` | **Equipe:** pedidos esperando resposta, confirmar ou recusar com motivo |
+| `(equipe)/conta` | `Perfil` | **Equipe:** o mesmo Perfil (a rota tem outro nome para não colidir com `/perfil`) |
 
 Quem pode ver o quê é decidido no `src/app/_layout.tsx` com `Stack.Protected` ([ADR-0033](../../docs/adr/0033-navegacao-e-estilo-do-app.md)).
 
@@ -62,7 +64,7 @@ src/
 tests/            # espelha src/ (regras puras e fonte fictícia; sem testes de tela por ora)
 ```
 
-Cada feature e a camada de dados têm README próprio: [agendamento](src/features/agendamento/README.md), [auth](src/features/auth/README.md), [carros](src/features/carros/README.md), [lava-car](src/features/lava-car/README.md), [linha-do-tempo](src/features/linha-do-tempo/README.md), [servicos](src/features/servicos/README.md), [services](src/services/README.md).
+Cada feature e a camada de dados têm README próprio: [agendamento](src/features/agendamento/README.md), [auth](src/features/auth/README.md), [equipe](src/features/equipe/README.md), [carros](src/features/carros/README.md), [lava-car](src/features/lava-car/README.md), [linha-do-tempo](src/features/linha-do-tempo/README.md), [servicos](src/features/servicos/README.md), [services](src/services/README.md).
 
 ## Comandos
 
@@ -81,4 +83,4 @@ pnpm --filter @pimenta/mobile test
 
 ## Ainda não tem
 
-Login de verdade e sessão guardada no aparelho, cadastro de cliente, recuperação de senha, push, editar ou remover carro, histórico de lavagens e as telas da equipe.
+Login de verdade e sessão guardada no aparelho, cadastro de cliente, recuperação de senha, push, editar ou remover carro, histórico de lavagens e, da equipe, a lista do dia, avançar etapa e a vistoria com fotos.

@@ -1,3 +1,4 @@
+import { primeiroNome } from "@pimenta/shared";
 import { useRouter } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 import { Botao, Tela, Texto } from "../../components";
@@ -30,7 +31,7 @@ export function Inicio() {
 
   const carroPorId = (id: string) => carros.data?.find((c) => c.id === id);
   const carregando = agendamentos.isPending || carros.isPending;
-  const primeiroNome = sessao?.cliente.nome.split(" ")[0] ?? "";
+  const nome = sessao ? primeiroNome(sessao.usuario) : "";
 
   const atualizar = () =>
     Promise.all([agendamentos.refetch(), atendimento.refetch(), carros.refetch()]);
@@ -38,7 +39,7 @@ export function Inicio() {
   return (
     <Tela bordas={["top"]} aoAtualizar={atualizar}>
       <View style={{ gap: 2 }}>
-        <Texto variante="titulo">Olá, {primeiroNome}!</Texto>
+        <Texto variante="titulo">Olá, {nome}!</Texto>
         <Texto cor="textoSuave">{lavaCar?.nome}</Texto>
       </View>
 

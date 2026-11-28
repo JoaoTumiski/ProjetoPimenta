@@ -5,7 +5,7 @@ import { useSessao } from "../../features/auth/ProvedorSessao";
 import { useEntrar } from "../../features/auth/hooks/useEntrar";
 import { LogoLavaCar } from "../../features/lava-car/components/LogoLavaCar";
 import { useTema } from "../../features/lava-car/tema";
-import { mensagemDeErro } from "../../services";
+import { ferramentasDoPrototipo, mensagemDeErro } from "../../services";
 
 /** Login com e-mail e senha (ADR-0019), já com a marca do lava-car escolhido. */
 export function Login() {
@@ -17,6 +17,9 @@ export function Login() {
   const campoSenha = useRef<ReferenciaCampo>(null);
 
   const enviar = () => entrar.mutate({ email, senha });
+  /** Atalho do protótipo: entra direto como cliente ou como equipe. */
+  const entrarComo = (papel: "cliente" | "equipe") =>
+    entrar.mutate({ email: papel === "equipe" ? "equipe@exemplo.com" : "cliente@exemplo.com", senha: "prototipo" });
 
   if (!lavaCar) return null;
 
@@ -62,9 +65,17 @@ export function Login() {
         <Botao titulo="Entrar" onPress={enviar} carregando={entrar.isPending} />
         <Botao titulo="Não é esse lava-car? Trocar" variante="texto" onPress={trocarLavaCar} />
 
-        <Texto variante="legenda" cor="textoSuave" centralizado>
-          Protótipo: qualquer e-mail e senha funcionam
-        </Texto>
+        {ferramentasDoPrototipo ? (
+          <View style={{ gap: tema.espacos.sm, marginTop: tema.espacos.md }}>
+            <Texto variante="legenda" cor="textoSuave" centralizado>
+              Protótipo: qualquer e-mail e senha entram como cliente; e-mail começando com "equipe" entra como equipe.
+            </Texto>
+            <View style={{ flexDirection: "row", gap: tema.espacos.sm }}>
+              <Botao titulo="Sou cliente" variante="secundario" style={{ flex: 1 }} onPress={() => entrarComo("cliente")} />
+              <Botao titulo="Sou da equipe" variante="secundario" style={{ flex: 1 }} onPress={() => entrarComo("equipe")} />
+            </View>
+          </View>
+        ) : null}
       </Tela>
     </KeyboardAvoidingView>
   );

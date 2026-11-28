@@ -37,6 +37,7 @@ Registro histórico das decisões arquiteturais e de produto deste projeto. ADR 
 | [0031](0031-agendamento-confirmado-pelo-lava-car.md) | O lava-car confirma ou recusa cada pedido de agendamento | Aceito |
 | [0032](0032-camada-de-dados-do-app-com-fonte-ficticia.md) | Camada de dados do app atrás de uma interface, com fonte fictícia até a API existir | Aceito |
 | [0033](0033-navegacao-e-estilo-do-app.md) | Navegação com Expo Router e estilo próprio com tema por lava-car | Aceito |
+| [0034](0034-commits-feitos-so-pelo-fundador.md) | Commits e pushes feitos só pelo fundador; o assistente de IA só sugere o comando | Aceito |
 
 ## Ainda sem ADR
 

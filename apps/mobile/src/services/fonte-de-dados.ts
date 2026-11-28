@@ -3,10 +3,12 @@ import type {
   Atendimento,
   Carro,
   HorarioDisponivel,
+  ItemDaAgenda,
   LavaCar,
   NovoAgendamento,
   NovoCarro,
   Servico,
+  Usuario,
 } from "@pimenta/shared";
 
 /**
@@ -47,16 +49,18 @@ export interface FonteDeDados {
   atendimentos: {
     buscar(id: string): Promise<Atendimento>;
   };
+  /** O que só a equipe do lava-car faz (ADR-0031). Chamado por quem não é da equipe, dá erro. */
+  equipe: {
+    /** Agendamentos de todos os clientes do lava-car, com cliente e carro, em ordem de horário. */
+    listarAgenda(): Promise<ItemDaAgenda[]>;
+    confirmar(agendamentoId: string): Promise<Agendamento>;
+    recusar(agendamentoId: string, motivo: string): Promise<Agendamento>;
+  };
 }
 
-export interface Cliente {
-  id: string;
-  nome: string;
-  email: string;
-}
-
+/** Quem entrou: o papel decide se o app mostra as telas do cliente ou da equipe. */
 export interface Sessao {
-  cliente: Cliente;
+  usuario: Usuario;
   token: string;
 }
 

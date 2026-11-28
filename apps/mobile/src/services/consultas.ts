@@ -5,6 +5,7 @@ export const chaves = {
   carros: ["carros"] as const,
   servicos: ["servicos"] as const,
   agendamentos: ["agendamentos"] as const,
+  agendaDaEquipe: ["agenda-da-equipe"] as const,
   horarios: (data: string) => ["horarios", data] as const,
   atendimento: (id: string) => ["atendimento", id] as const,
 };

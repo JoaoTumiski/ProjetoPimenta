@@ -1,6 +1,6 @@
 # auth
 
-Sessão do app: qual lava-car (tenant) está em uso e qual cliente entrou. Escolher o lava-car aplica a marca dele no app inteiro.
+Sessão do app: qual lava-car (tenant) está em uso e quem entrou, com o **papel** (cliente ou equipe). Escolher o lava-car aplica a marca dele no app inteiro.
 
 ## Como usar
 
@@ -9,7 +9,7 @@ const { lavaCar, sessao, escolherLavaCar, iniciarSessao, sair, trocarLavaCar } =
 const entrar = useEntrar(); // entrar.mutate({ email, senha }) no lava-car escolhido
 ```
 
-`ProvedorSessao` fica no `src/app/_layout.tsx`. O layout usa `lavaCar` e `sessao` para decidir quais telas existem (`Stack.Protected`). `sair` limpa o cache do TanStack Query, porque os dados eram do cliente que saiu.
+`ProvedorSessao` fica no `src/app/_layout.tsx`. O layout usa `lavaCar` e `sessao.usuario.papel` para decidir quais telas existem (`Stack.Protected`): abas do cliente ou abas da equipe. `sair` limpa o cache do TanStack Query, porque os dados eram do cliente que saiu.
 
 ## Dependências
 
