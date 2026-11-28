@@ -1,4 +1,4 @@
-import { primeiroNome } from "@pimenta/shared";
+import { paraDataLocal, primeiroNome } from "@pimenta/shared";
 import { useRouter } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 import { Botao, Tela, Texto } from "../../components";
@@ -18,7 +18,14 @@ export function Inicio() {
   const agendamentos = useAgendamentos();
   const carros = useCarros();
 
-  const emAndamento = agendamentos.data?.find((a) => a.status === "em_andamento") ?? null;
+  // O que está acontecendo agora; se nada, o último concluído hoje (para o cliente ver o "Entregue").
+  const hoje = paraDataLocal(new Date().toISOString());
+  const emAndamento =
+    agendamentos.data?.find((a) => a.status === "em_andamento") ??
+    agendamentos.data
+      ?.filter((a) => a.status === "concluido" && a.atendimentoId && paraDataLocal(a.inicio) === hoje)
+      .sort((a, b) => b.inicio.localeCompare(a.inicio))[0] ??
+    null;
   const atendimento = useAtendimento(emAndamento?.atendimentoId ?? null);
   const agora = Date.now();
   // Pedidos ainda por vir, inclusive os recusados (para o cliente ver o motivo e pedir de novo).

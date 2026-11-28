@@ -4,12 +4,12 @@ import { useAgendaDaEquipe } from "../../features/equipe/hooks/useAgendaDaEquipe
 import { useTema } from "../../features/lava-car/tema";
 
 /**
- * Ao entrar, a equipe cai em Pedidos. Sem isso, o grupo (que não tem index)
- * abria na primeira rota em ordem alfabética: "conta", o Perfil.
+ * Ao entrar, a equipe cai em Hoje. Sem isso, o grupo (que não tem index)
+ * abriria na primeira rota em ordem alfabética: "conta", o Perfil.
  */
-export const unstable_settings = { anchor: "pedidos" };
+export const unstable_settings = { anchor: "hoje" };
 
-/** Abas da equipe do lava-car. A aba Pedidos mostra quantos esperam resposta. */
+/** Abas da equipe do lava-car: Hoje, Pedidos (com quantos esperam resposta) e Perfil. */
 export default function LayoutEquipe() {
   const tema = useTema();
   const agenda = useAgendaDaEquipe();
@@ -23,6 +23,15 @@ export default function LayoutEquipe() {
         tabBarInactiveTintColor: tema.cores.textoSuave,
       }}
     >
+      <Tabs.Screen
+        name="hoje"
+        options={{
+          title: "Hoje",
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? "today" : "today-outline"} size={size} color={String(color)} />
+          ),
+        }}
+      />
       <Tabs.Screen
         name="pedidos"
         options={{

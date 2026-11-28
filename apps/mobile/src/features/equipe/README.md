@@ -1,6 +1,6 @@
 # equipe
 
-O que a equipe do lava-car faz no app. Por enquanto: ver os pedidos dos clientes e **confirmar ou recusar** com motivo. Depois: lista do dia, iniciar o atendimento, avançar etapa e vistoria com fotos.
+O que a equipe do lava-car faz no app: **confirmar ou recusar** os pedidos com motivo, ver o dia, **iniciar** o atendimento e **avançar a etapa** com um toque. Depois: vistoria com fotos.
 
 ## Como usar
 
@@ -8,8 +8,11 @@ O que a equipe do lava-car faz no app. Por enquanto: ver os pedidos dos clientes
 const agenda = useAgendaDaEquipe();   // todos os agendamentos do lava-car, com cliente e carro; atualiza a cada 10 s
 const confirmar = useConfirmarPedido(); // confirmar.mutate(agendamentoId)
 const recusar = useRecusarPedido();     // recusar.mutate({ agendamentoId, motivo })
+const iniciar = useIniciarAtendimento(); // iniciar.mutate(agendamentoId) — só confirmado
+const avancar = useAvancarEtapa();       // avancar.mutate(atendimentoId); na última etapa, o agendamento vira concluído
 
-<CartaoPedido item={item} acoes={<Botoes />} />  // quem, quando, carro, serviços, onde e total; botão do WhatsApp
+<CartaoPedido item={item} acoes={<Botoes />} />  // quem, quando, carro, serviços, onde (com "Ver no mapa") e total; WhatsApp
+<PainelDoAtendimento atendimentoId={id} />        // etapa atual, barra e o botão "Avançar para: Lavando"
 <ModalRecusa visivel nomeDoCliente="João" aoRecusar={(motivo) => ...} aoFechar={...} enviando={false} erro={null} />
 ```
 
@@ -18,9 +21,12 @@ Responder um pedido atualiza a agenda, os agendamentos e as vagas (recusar liber
 ## Dependências
 
 - Depende de: `services` (`equipe.listarAgenda`, `confirmar`, `recusar`), `@pimenta/shared` (`ItemDaAgenda`, `recusaSchema`, `MOTIVOS_RECUSA`).
-- Usado por: tela `Pedidos` e o layout `src/app/(equipe)` (contador de pendentes na aba).
+- Usado por: telas `Hoje` e `Pedidos` e o layout `src/app/(equipe)` (contador de pendentes na aba).
+
+As regras de iniciar e avançar (`iniciarAtendimento`, `avancarAtendimento`) e o link do mapa (`linkDoMapa`) ficam no `@pimenta/shared`, para a API usar as mesmas.
 
 ## Decisões relevantes
 
 - O lava-car confirma ou recusa cada pedido; pendente segura a vaga e expira 1h antes: [ADR-0031](../../../../../docs/adr/0031-agendamento-confirmado-pelo-lava-car.md)
+- Status avançado à mão, um toque por etapa: [ADR-0007](../../../../../docs/adr/0007-status-manual-com-automacao-parcial.md)
 - Equipe no mesmo app, em outro grupo de rotas protegido pelo papel: [ADR-0033](../../../../../docs/adr/0033-navegacao-e-estilo-do-app.md)

@@ -1,4 +1,12 @@
-import { calcularOrcamento, type Agendamento, type Carro, type LavaCar, type Servico, type Usuario } from "@pimenta/shared";
+import {
+  calcularOrcamento,
+  type Agendamento,
+  type Atendimento,
+  type Carro,
+  type LavaCar,
+  type Servico,
+  type Usuario,
+} from "@pimenta/shared";
 
 /**
  * Peças comuns dos dados fictícios. Cada lava-car (tenant) tem os seus
@@ -18,6 +26,11 @@ export interface DadosDoLavaCar {
   servicos: Servico[];
   /** O primeiro é quem entra como cliente no protótipo; os outros dão movimento à agenda da equipe. */
   clientes: ClienteFicticio[];
+  /**
+   * Atendimentos que a equipe iniciou ou avançou. Os "acontecendo agora" dos
+   * exemplos não estão aqui: andam sozinhos pela simulação até a equipe mexer.
+   */
+  atendimentos: Atendimento[];
 }
 
 const hoje = new Date();
@@ -34,6 +47,23 @@ export function dataRelativa(dias: number): string {
 export function dataHoraRelativa(dias: number, hora: number, minuto = 0): string {
   return new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + dias, hora, minuto).toISOString();
 }
+
+/**
+ * Data e hora ISO daqui a N minutos, contando de quando o app abriu,
+ * arredondada para os 5 minutos seguintes. Nunca passa da meia-noite: tarde
+ * da noite fica em 23:55 de hoje, para a demonstração da aba Hoje sempre ter
+ * o que mostrar.
+ */
+export function daquiA(minutos: number, agora: Date = hoje): string {
+  const cincoMinutos = 5 * 60 * 1000;
+  const alvo = Math.ceil((agora.getTime() + minutos * 60 * 1000) / cincoMinutos) * cincoMinutos;
+  const fimDoDia = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate(), 23, 55).getTime();
+  return new Date(Math.min(alvo, Math.max(fimDoDia, agora.getTime()))).toISOString();
+}
+
+/** "Daqui a pouco" e "daqui a 1 hora", os dois horários de hoje da demonstração. */
+export const DAQUI_A_POUCO_MIN = 15;
+export const DAQUI_A_UMA_HORA_MIN = 60;
 
 /** Data e hora ISO de N minutos atrás (para um atendimento que já começou). */
 export function minutosAtras(minutos: number): string {

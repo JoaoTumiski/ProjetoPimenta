@@ -39,3 +39,29 @@ export function useRecusarPedido() {
     onSettled: aoResponder,
   });
 }
+
+/** Começar ou avançar muda a agenda e a linha do tempo que o cliente acompanha. */
+function useAoMexerNoAtendimento() {
+  const cliente = useQueryClient();
+  return (atendimentoId: string | undefined) => {
+    void cliente.invalidateQueries({ queryKey: chaves.agendaDaEquipe });
+    void cliente.invalidateQueries({ queryKey: chaves.agendamentos });
+    if (atendimentoId) void cliente.invalidateQueries({ queryKey: chaves.atendimento(atendimentoId) });
+  };
+}
+
+export function useIniciarAtendimento() {
+  const aoMexer = useAoMexerNoAtendimento();
+  return useMutation({
+    mutationFn: (agendamentoId: string) => fonteDeDados.equipe.iniciar(agendamentoId),
+    onSettled: (atendimento) => aoMexer(atendimento?.id),
+  });
+}
+
+export function useAvancarEtapa() {
+  const aoMexer = useAoMexerNoAtendimento();
+  return useMutation({
+    mutationFn: (atendimentoId: string) => fonteDeDados.equipe.avancarEtapa(atendimentoId),
+    onSettled: (_, __, atendimentoId) => aoMexer(atendimentoId),
+  });
+}

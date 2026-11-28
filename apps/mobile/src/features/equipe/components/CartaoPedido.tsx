@@ -3,13 +3,14 @@ import {
   formatarCentavos,
   formatarDiaEHora,
   formatarEndereco,
+  linkDoMapa,
   nomeDoCarro,
   primeiroNome,
   ROTULOS_PORTE,
   type ItemDaAgenda,
 } from "@pimenta/shared";
 import type { ReactNode } from "react";
-import { View } from "react-native";
+import { Linking, Pressable, View } from "react-native";
 import { BotaoWhatsApp, Cartao, Texto } from "../../../components";
 import { useSessao } from "../../auth/ProvedorSessao";
 import { useTema } from "../../lava-car/tema";
@@ -46,6 +47,19 @@ export function CartaoPedido({ item, acoes }: { item: ItemDaAgenda; acoes?: Reac
       <Linha icone={agendamento.endereco ? "location-outline" : "storefront-outline"}>
         {agendamento.endereco ? `Buscar em ${formatarEndereco(agendamento.endereco)}` : "O cliente leva o carro"}
       </Linha>
+      {agendamento.endereco ? (
+        <Pressable
+          accessibilityRole="link"
+          hitSlop={8}
+          onPress={() => agendamento.endereco && void Linking.openURL(linkDoMapa(agendamento.endereco))}
+          style={{ flexDirection: "row", alignItems: "center", gap: tema.espacos.xs, marginLeft: 24 }}
+        >
+          <Ionicons name="navigate" size={14} color={tema.cores.primaria} />
+          <Texto variante="legenda" cor="primaria" style={{ fontWeight: "600" }}>
+            Ver no mapa
+          </Texto>
+        </Pressable>
+      ) : null}
 
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
         <Texto variante="legenda" cor="textoSuave">

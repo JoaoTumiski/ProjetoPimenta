@@ -12,6 +12,7 @@ import {
   ATENDIMENTO_BRILHO_ID,
   ATENDIMENTO_ESPUMA_ID,
   BRILHO,
+  daquiA,
   dataRelativa,
   ESPUMA,
   LAVA_CARS,
@@ -262,5 +263,57 @@ describe("equipe responde aos pedidos (ADR-0031)", () => {
         endereco: null,
       }),
     ).rejects.toThrow("já tem um pedido nesse horário");
+  });
+});
+
+describe("equipe inicia e avança o atendimento", () => {
+  it("inicia um confirmado de hoje, avança até o fim e o cliente acompanha", async () => {
+    const f = await fonteLogada(BRILHO, "equipe");
+    const deHoje = (await f.equipe.listarAgenda()).find(
+      (item) => item.agendamento.status === "confirmado" && item.agendamento.tipoAtendimento === "sem_busca",
+    )!;
+
+    let atendimento = await f.equipe.iniciar(deHoje.agendamento.id);
+    expect(atendimento.etapaAtual).toBe("na_fila");
+    await expect(f.equipe.iniciar(deHoje.agendamento.id)).rejects.toThrow("confirmado");
+
+    atendimento = await f.equipe.avancarEtapa(atendimento.id);
+    atendimento = await f.equipe.avancarEtapa(atendimento.id);
+    expect(atendimento.etapaAtual).toBe("pronto");
+    expect(() => atendimentoSchema.parse(atendimento)).not.toThrow();
+    await expect(f.equipe.avancarEtapa(atendimento.id)).rejects.toThrow("já terminou");
+
+    const depois = (await f.equipe.listarAgenda()).find((i) => i.agendamento.id === deHoje.agendamento.id)!;
+    expect(depois.agendamento).toMatchObject({ status: "concluido", atendimentoId: atendimento.id });
+  });
+
+  it("com busca, o motorista é quem da equipe iniciou", async () => {
+    const f = await fonteLogada(BRILHO, "equipe");
+    const comBusca = (await f.equipe.listarAgenda()).find(
+      (item) => item.agendamento.status === "confirmado" && item.agendamento.tipoAtendimento === "com_busca",
+    )!;
+    const atendimento = await f.equipe.iniciar(comBusca.agendamento.id);
+    expect(atendimento).toMatchObject({ etapaAtual: "a_caminho", motorista: { nome: BRILHO.equipe.nome } });
+  });
+
+  it("a equipe assume um atendimento simulado e o cliente vê a etapa que ela marcou", async () => {
+    const f = await fonteLogada(BRILHO, "equipe");
+    const avancado = await f.equipe.avancarEtapa(ATENDIMENTO_BRILHO_ID);
+
+    await f.auth.entrar(BRILHO.lavaCar.id, "joao@exemplo.com", "x");
+    expect((await f.atendimentos.buscar(ATENDIMENTO_BRILHO_ID)).etapaAtual).toBe(avancado.etapaAtual);
+  });
+});
+
+describe("horários de hoje da demonstração", () => {
+  it("conta a partir de agora, arredonda para 5 minutos e não passa da meia-noite", () => {
+    const tarde = new Date(2026, 10, 28, 14, 2);
+    expect(new Date(daquiA(15, tarde))).toEqual(new Date(2026, 10, 28, 14, 20));
+    expect(new Date(daquiA(60, tarde))).toEqual(new Date(2026, 10, 28, 15, 5));
+
+    const noite = new Date(2026, 10, 28, 23, 30);
+    expect(new Date(daquiA(60, noite))).toEqual(new Date(2026, 10, 28, 23, 55));
+    const quaseMeiaNoite = new Date(2026, 10, 28, 23, 58);
+    expect(new Date(daquiA(15, quaseMeiaNoite))).toEqual(quaseMeiaNoite);
   });
 });

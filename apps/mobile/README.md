@@ -1,6 +1,6 @@
 # @pimenta/mobile
 
-App nativo em **Expo** (iOS e Android), único nas lojas e com a marca de cada lava-car ([ADR-0014](../../docs/adr/0014-app-nativo-unico-com-tema-por-tenant.md)). Tem o fluxo completo do **cliente** e o começo da **equipe** (pedidos para confirmar), no mesmo app, rodando com **dados fictícios** ([ADR-0032](../../docs/adr/0032-camada-de-dados-do-app-com-fonte-ficticia.md)).
+App nativo em **Expo** (iOS e Android), único nas lojas e com a marca de cada lava-car ([ADR-0014](../../docs/adr/0014-app-nativo-unico-com-tema-por-tenant.md)). Tem o fluxo completo do **cliente** e da **equipe** (dia de trabalho, pedidos para confirmar, iniciar e avançar etapa), no mesmo app, rodando com **dados fictícios** ([ADR-0032](../../docs/adr/0032-camada-de-dados-do-app-com-fonte-ficticia.md)).
 
 ## Rodar no celular (Expo Go)
 
@@ -46,6 +46,7 @@ O que só existe no protótipo: os atalhos do Login e a linha do tempo dos exemp
 | `agendamento/[id]` | `DetalheAgendamento` | Status, valores, cancelar e (no protótipo) responder como lava-car |
 | `atendimento/[id]` | `Atendimento` | Linha do tempo estilo iFood ([ADR-0017](../../docs/adr/0017-linha-do-tempo-fixa-para-todos.md)) |
 | `carro/novo` | `NovoCarro` | Cadastro de carro |
+| `(equipe)/hoje` | `Hoje` | **Equipe (abre aqui):** em andamento com "Avançar para", para começar hoje com "Iniciar", próximos dias |
 | `(equipe)/pedidos` | `Pedidos` | **Equipe:** pedidos esperando resposta, confirmar ou recusar com motivo |
 | `(equipe)/conta` | `Perfil` | **Equipe:** o mesmo Perfil (a rota tem outro nome para não colidir com `/perfil`) |
 
@@ -83,4 +84,4 @@ pnpm --filter @pimenta/mobile test
 
 ## Ainda não tem
 
-Login de verdade e sessão guardada no aparelho, cadastro de cliente, recuperação de senha, push, editar ou remover carro, histórico de lavagens e, da equipe, a lista do dia, avançar etapa e a vistoria com fotos.
+Login de verdade e sessão guardada no aparelho, cadastro de cliente, recuperação de senha, push, editar ou remover carro, histórico de lavagens e, da equipe, a vistoria com fotos.

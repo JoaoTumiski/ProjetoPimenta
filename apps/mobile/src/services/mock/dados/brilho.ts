@@ -1,5 +1,13 @@
 import type { Carro, LavaCar, Servico } from "@pimenta/shared";
-import { dataHoraRelativa, minutosAtras, valores, type DadosDoLavaCar } from "./comum";
+import {
+  DAQUI_A_POUCO_MIN,
+  DAQUI_A_UMA_HORA_MIN,
+  daquiA,
+  dataHoraRelativa,
+  minutosAtras,
+  valores,
+  type DadosDoLavaCar,
+} from "./comum";
 
 /**
  * Auto Brilho (código BRILHO), em Foz do Iguaçu: faz busca e entrega. O cliente João tem
@@ -205,6 +213,17 @@ export const BRILHO: DadosDoLavaCar = {
           endereco: null,
           ...semResposta,
         },
+        {
+          id: "e1b2c3d4-0006-4e00-8000-000000000006",
+          carroId: corolla.id,
+          ...valores(lavaCar, corolla, [simples], "sem_busca"),
+          tipoAtendimento: "sem_busca",
+          // Juliana leva o carro daqui a pouco; Roberto pede busca daqui a 1 hora.
+          inicio: daquiA(DAQUI_A_POUCO_MIN),
+          status: "confirmado",
+          endereco: null,
+          ...semResposta,
+        },
       ],
     },
     {
@@ -222,7 +241,7 @@ export const BRILHO: DadosDoLavaCar = {
           carroId: amarok.id,
           ...valores(lavaCar, amarok, [simples], "com_busca"),
           tipoAtendimento: "com_busca",
-          inicio: dataHoraRelativa(1, 14),
+          inicio: daquiA(DAQUI_A_UMA_HORA_MIN),
           status: "confirmado",
           endereco: { logradouro: "Avenida das Cataratas", numero: "3000", bairro: "Vila Yolanda", cidade: lavaCar.cidade },
           ...semResposta,
@@ -230,4 +249,5 @@ export const BRILHO: DadosDoLavaCar = {
       ],
     },
   ],
+  atendimentos: [],
 };

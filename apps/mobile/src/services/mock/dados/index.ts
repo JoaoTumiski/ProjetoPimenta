@@ -6,5 +6,5 @@ import { ESPUMA } from "./espuma";
 export const LAVA_CARS: readonly DadosDoLavaCar[] = [BRILHO, ESPUMA];
 
 export { ATENDIMENTO_BRILHO_ID, BRILHO } from "./brilho";
-export { dataHoraRelativa, dataRelativa, type ClienteFicticio, type DadosDoLavaCar } from "./comum";
+export { daquiA, dataHoraRelativa, dataRelativa, type ClienteFicticio, type DadosDoLavaCar } from "./comum";
 export { ATENDIMENTO_ESPUMA_ID, ESPUMA } from "./espuma";

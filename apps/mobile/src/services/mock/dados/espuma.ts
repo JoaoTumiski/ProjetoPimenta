@@ -1,5 +1,5 @@
 import type { Carro, LavaCar, Servico } from "@pimenta/shared";
-import { dataHoraRelativa, minutosAtras, valores, type DadosDoLavaCar } from "./comum";
+import { DAQUI_A_POUCO_MIN, daquiA, dataHoraRelativa, minutosAtras, valores, type DadosDoLavaCar } from "./comum";
 
 /**
  * Espuma Lava Rápido, em Cascavel: outro tema, outro catálogo, **não faz
@@ -175,7 +175,17 @@ export const ESPUMA: DadosDoLavaCar = {
           status: "confirmado",
           ...semResposta,
         },
+        {
+          id: "e2b2c3d4-0005-4e00-8000-000000000005",
+          carroId: s10.id,
+          ...valores(lavaCar, s10, [tradicional, aspiracao], "sem_busca"),
+          tipoAtendimento: "sem_busca",
+          inicio: daquiA(DAQUI_A_POUCO_MIN),
+          status: "confirmado",
+          ...semResposta,
+        },
       ],
     },
   ],
+  atendimentos: [],
 };

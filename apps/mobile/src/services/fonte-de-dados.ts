@@ -55,6 +55,10 @@ export interface FonteDeDados {
     listarAgenda(): Promise<ItemDaAgenda[]>;
     confirmar(agendamentoId: string): Promise<Agendamento>;
     recusar(agendamentoId: string, motivo: string): Promise<Agendamento>;
+    /** Começa a linha do tempo de um agendamento confirmado (ADR-0007). */
+    iniciar(agendamentoId: string): Promise<Atendimento>;
+    /** Próxima etapa; na última, o agendamento vira concluído. */
+    avancarEtapa(atendimentoId: string): Promise<Atendimento>;
   };
 }
 

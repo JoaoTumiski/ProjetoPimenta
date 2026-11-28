@@ -1,5 +1,8 @@
 import {
+  avancarAtendimento,
   calcularOrcamento,
+  ehEtapaFinal,
+  iniciarAtendimento,
   carroJaTemHorario,
   codigoLavaCarSchema,
   MOTIVO_SEM_RESPOSTA,
@@ -11,6 +14,7 @@ import {
   podeCancelar,
   recusaSchema,
   type Agendamento,
+  type Atendimento,
   type Carro,
   type HorarioDisponivel,
   type ItemDaAgenda,
@@ -203,7 +207,8 @@ export function criarFonteMock({ latenciaMs = 400 }: OpcoesFonteMock = {}): Font
         if (!agendamento) {
           throw new ErroDeNegocio("Atendimento não encontrado.");
         }
-        return responder(simularAtendimento(id, agendamento));
+        const guardado = banco().atendimentos.find((a) => a.id === id);
+        return responder(guardado ?? simularAtendimento(id, agendamento));
       },
     },
 
@@ -230,12 +235,44 @@ export function criarFonteMock({ latenciaMs = 400 }: OpcoesFonteMock = {}): Font
         Object.assign(agendamento, { status: "recusado", motivoRecusa: recusa.motivo });
         return responder(agendamento);
       },
+      iniciar: async (agendamentoId) => {
+        const dados = daEquipe();
+        const agendamento = todosOsAgendamentos(dados).find((a) => a.id === agendamentoId);
+        if (!agendamento) throw new ErroDeNegocio("Agendamento não encontrado.");
+        const atendimento = acaoDaEquipe(() =>
+          iniciarAtendimento({ id: gerarId(), agendamento, motorista: sessao?.usuario.nome ?? null }),
+        );
+        dados.atendimentos.push(atendimento);
+        Object.assign(agendamento, { status: "em_andamento", atendimentoId: atendimento.id });
+        return responder(atendimento);
+      },
+      avancarEtapa: async (atendimentoId) => {
+        const dados = daEquipe();
+        const agendamento = todosOsAgendamentos(dados).find((a) => a.atendimentoId === atendimentoId);
+        if (!agendamento) throw new ErroDeNegocio("Atendimento não encontrado.");
+        // Os exemplos simulados passam a ser guardados quando a equipe mexe neles.
+        const atual: Atendimento =
+          dados.atendimentos.find((a) => a.id === atendimentoId) ?? simularAtendimento(atendimentoId, agendamento);
+        const avancado = acaoDaEquipe(() => avancarAtendimento(atual));
+        dados.atendimentos = [...dados.atendimentos.filter((a) => a.id !== atendimentoId), avancado];
+        if (ehEtapaFinal(avancado.tipoAtendimento, avancado.etapaAtual)) agendamento.status = "concluido";
+        return responder(avancado);
+      },
     },
   };
 }
 
 function todosOsAgendamentos(dados: DadosDoLavaCar): Agendamento[] {
   return dados.clientes.flatMap((cliente) => cliente.agendamentos);
+}
+
+/** As regras do shared lançam Error comum; aqui viram mensagem para quem está usando. */
+function acaoDaEquipe<T>(executar: () => T): T {
+  try {
+    return executar();
+  } catch (erro) {
+    throw new ErroDeNegocio(erro instanceof Error ? erro.message : "Não foi possível fazer isso agora.");
+  }
 }
 
 /** O cálculo do shared lança Error comum; aqui ele vira mensagem para o cliente. */
