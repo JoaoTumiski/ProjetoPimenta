@@ -27,11 +27,11 @@ Depois de instalar uma dependência nativa nova (ex.: `expo-location`), reinicie
 | Código | Lava-car | O que mostra |
 |--------|----------|--------------|
 | `BRILHO` | Foz do Iguaçu, azul | Lava-car **Auto Brilho**, (45) 99928-6202. Cliente João, (46) 99984-9585, com dois carros, busca e entrega (R$ 15), lavagem com busca acontecendo agora, cancelamento até 2h antes. Outros 3 clientes com pedidos para a equipe |
-| `ESPUMA` | Cascavel, verde | Cliente Bruno com um carro só, **sem busca**, lavagem sem busca acontecendo agora, pedido aguardando confirmação, cancelamento até 24h antes. Outros 2 clientes |
+| `ESPUMA` | Cascavel, verde | Cliente Bruno com um carro só, busca e entrega (R$ 10), lavagem sem busca acontecendo agora, pedido com busca da Carla para a equipe, pedido aguardando confirmação, cancelamento até 24h antes. Outros 2 clientes |
 
 Qualquer e-mail e senha entram **como cliente**; e-mail começando com `equipe` entra **como equipe**. Os botões **Sou cliente** e **Sou da equipe** no Login fazem isso direto. Cliente e equipe no mesmo celular enxergam os mesmos dados: dá para pedir como cliente, sair, confirmar como equipe e voltar. Fechar o app volta tudo ao início. O link `pimenta://entrar?codigo=BRILHO` abre a tela Entrar com o código preenchido.
 
-O que só existe no protótipo: os atalhos do Login e a linha do tempo dos exemplos "acontecendo agora" andando sozinha (8 s por etapa, "Recomeçar demonstração").
+O que só existe no protótipo: os atalhos do Login, a linha do tempo dos exemplos "acontecendo agora" andando sozinha (8 s por etapa, "Recomeçar demonstração") e a vistoria simulada da equipe (marca "Foto tirada", sem câmera).
 
 ## Telas
 
@@ -84,4 +84,4 @@ pnpm --filter @pimenta/mobile test
 
 ## Ainda não tem
 
-Login de verdade e sessão guardada no aparelho, cadastro de cliente, recuperação de senha, push, editar ou remover carro, histórico de lavagens e, da equipe, a vistoria com fotos.
+Login de verdade e sessão guardada no aparelho, cadastro de cliente, recuperação de senha, push, editar ou remover carro, histórico de lavagens e, da equipe, a vistoria com fotos de verdade.

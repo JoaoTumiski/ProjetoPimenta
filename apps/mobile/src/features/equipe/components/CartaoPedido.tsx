@@ -12,6 +12,7 @@ import {
 import type { ReactNode } from "react";
 import { Linking, Pressable, View } from "react-native";
 import { BotaoWhatsApp, Cartao, Texto } from "../../../components";
+import { AvisosDoPedido } from "../../agendamento/components/AvisosDoPedido";
 import { useSessao } from "../../auth/ProvedorSessao";
 import { useTema } from "../../lava-car/tema";
 
@@ -60,6 +61,8 @@ export function CartaoPedido({ item, acoes }: { item: ItemDaAgenda; acoes?: Reac
           </Texto>
         </Pressable>
       ) : null}
+
+      <AvisosDoPedido agendamento={agendamento} />
 
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
         <Texto variante="legenda" cor="textoSuave">

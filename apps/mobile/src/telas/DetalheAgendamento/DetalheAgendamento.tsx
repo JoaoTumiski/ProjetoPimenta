@@ -2,6 +2,7 @@ import { formatarDiaEHora, formatarEndereco, nomeDoCarro, podeCancelar, PRAZO_RE
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ActivityIndicator, Alert, View } from "react-native";
 import { Botao, BotaoWhatsApp, Cartao, Tela, Texto } from "../../components";
+import { AvisosDoPedido } from "../../features/agendamento/components/AvisosDoPedido";
 import { InfoAgendamento } from "../../features/agendamento/components/InfoAgendamento";
 import { ResumoValores } from "../../features/agendamento/components/ResumoValores";
 import { SeloStatus } from "../../features/agendamento/components/SeloStatus";
@@ -77,6 +78,7 @@ export function DetalheAgendamento() {
           rotulo={agendamento.endereco ? "Buscamos em" : "Atendimento"}
           valor={agendamento.endereco ? formatarEndereco(agendamento.endereco) : "Você leva o carro até o lava-car"}
         />
+        <AvisosDoPedido agendamento={agendamento} />
       </Cartao>
 
       {agendamento.status === "recusado" ? (

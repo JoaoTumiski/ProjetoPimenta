@@ -13,8 +13,9 @@ const gps = useLocalizacaoAtual();           // gps.mutate() → rua, número, b
 ```
 
 - `rascunho.ts`: os passos (`PASSOS`), o que falta em cada um (`errosDoPasso`) e a montagem do pedido (`montarPedido`). A cidade do endereço é sempre a do lava-car.
+- **Avisos e observações** (no resumo): o cliente marca avisos prontos (`AVISOS_DO_CARRO` do shared: corta-corrente, alarme ou chave presencial, cadeirinha, objetos no carro, risco ou amassado, pelo de animal) e escreve um texto livre de até 500 caracteres. `CamposObservacao` coleta; `AvisosDoPedido` mostra em amarelo no detalhe do cliente e no cartão da equipe.
 - `localizacao.ts`: converte o endereço que o celular devolve para os campos do formulário e compara cidades sem acento.
-- Componentes: `CartaoAgendamento`, `SeloStatus`, `ResumoValores`, `InfoAgendamento`, `EscolhaDia`, `GradeHorarios`, `CamposEndereco`.
+- Componentes: `CartaoAgendamento`, `SeloStatus`, `ResumoValores`, `InfoAgendamento`, `EscolhaDia`, `GradeHorarios`, `CamposEndereco`, `CamposObservacao`, `AvisosDoPedido`.
 
 ## Dependências
 

@@ -14,6 +14,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, View } from "react-n
 import { Botao, Tela, Texto } from "../../components";
 import { useAgendar } from "../../features/agendamento/hooks/useAgenda";
 import {
+  alternar,
   alternarServico,
   errosDoPasso,
   montarPedido,
@@ -224,6 +225,10 @@ export function Agendar() {
             tipo={rascunho.tipoAtendimento}
             endereco={rascunho.endereco}
             orcamento={orcamento}
+            avisos={rascunho.avisos}
+            aoAlternarAviso={(aviso) => mudar({ avisos: alternar(rascunho.avisos, aviso) })}
+            observacoes={rascunho.observacoes}
+            aoMudarObservacoes={(observacoes) => mudar({ observacoes })}
             erro={mensagemDeErro(agendar.error)}
           />
         ) : null}

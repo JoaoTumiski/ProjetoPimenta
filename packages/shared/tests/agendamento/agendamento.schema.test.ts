@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { carroJaTemHorario, novoAgendamentoSchema, pedidoExpirou, podeCancelar } from "../../src/agendamento";
+import {
+  carroJaTemHorario,
+  motivosDeRecusaPara,
+  novoAgendamentoSchema,
+  pedidoExpirou,
+  podeCancelar,
+} from "../../src/agendamento";
 
 const base = {
   carroId: "33333333-3333-4333-8333-333333333333",
   servicoIds: ["44444444-4444-4444-8444-444444444444"],
   inicio: "2026-12-01T14:00:00-03:00",
+  avisos: [],
+  observacoes: null,
 };
 
 describe("novoAgendamentoSchema", () => {
@@ -67,5 +75,31 @@ describe("pedido pendente (ADR-0031)", () => {
     expect(carroJaTemHorario(existentes, "c1", inicio)).toBe(true);
     expect(carroJaTemHorario(existentes, "c2", inicio)).toBe(false);
     expect(carroJaTemHorario([{ ...existentes[0]!, status: "recusado" }], "c1", inicio)).toBe(false);
+  });
+});
+
+describe("avisos e observações do pedido", () => {
+  const pedido = { ...base, tipoAtendimento: "sem_busca", endereco: null };
+
+  it("aceita avisos do catálogo e texto livre", () => {
+    const resultado = novoAgendamentoSchema.safeParse({
+      ...pedido,
+      avisos: ["corta_corrente", "cadeirinha"],
+      observacoes: " O corta-corrente fica embaixo do banco. ",
+    });
+    expect(resultado.success && resultado.data.observacoes).toBe("O corta-corrente fica embaixo do banco.");
+  });
+
+  it("recusa aviso repetido, desconhecido ou observação longa demais", () => {
+    expect(novoAgendamentoSchema.safeParse({ ...pedido, avisos: ["cadeirinha", "cadeirinha"] }).success).toBe(false);
+    expect(novoAgendamentoSchema.safeParse({ ...pedido, avisos: ["turbo"] }).success).toBe(false);
+    expect(novoAgendamentoSchema.safeParse({ ...pedido, observacoes: "x".repeat(501) }).success).toBe(false);
+  });
+});
+
+describe("motivos de recusa", () => {
+  it("só oferece 'fora da área de busca' quando o pedido tem busca", () => {
+    expect(motivosDeRecusaPara("com_busca")).toContain("Fora da área de busca");
+    expect(motivosDeRecusaPara("sem_busca")).toEqual(["Horário indisponível"]);
   });
 });

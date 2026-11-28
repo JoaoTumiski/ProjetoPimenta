@@ -1,4 +1,10 @@
-import { paraDataLocal, type Coordenadas, type NovoAgendamento, type TipoAtendimento } from "@pimenta/shared";
+import {
+  paraDataLocal,
+  type AvisoDoCarro,
+  type Coordenadas,
+  type NovoAgendamento,
+  type TipoAtendimento,
+} from "@pimenta/shared";
 
 /**
  * Rascunho do agendamento enquanto o cliente passa pelos passos da tela
@@ -41,6 +47,10 @@ export interface Rascunho {
   data: string | null;
   /** Horário escolhido (ISO), um dos horários disponíveis do dia. */
   inicio: string | null;
+  /** Avisos marcados no resumo (ex.: corta-corrente). */
+  avisos: AvisoDoCarro[];
+  /** Texto livre para o lava-car. */
+  observacoes: string;
 }
 
 export function rascunhoVazio(hoje: Date = new Date()): Rascunho {
@@ -51,6 +61,8 @@ export function rascunhoVazio(hoje: Date = new Date()): Rascunho {
     endereco: { logradouro: "", numero: "", complemento: "", bairro: "", localizacao: null },
     data: proximosDias(hoje, 1)[0]!,
     inicio: null,
+    avisos: [],
+    observacoes: "",
   };
 }
 
@@ -100,6 +112,8 @@ export function montarPedido(rascunho: Rascunho, cidadeDoLavaCar: string): NovoA
     servicoIds: rascunho.servicoIds,
     tipoAtendimento: rascunho.tipoAtendimento,
     inicio: rascunho.inicio,
+    avisos: rascunho.avisos,
+    observacoes: rascunho.observacoes.trim() || null,
     endereco:
       rascunho.tipoAtendimento === "com_busca"
         ? {
@@ -112,10 +126,13 @@ export function montarPedido(rascunho: Rascunho, cidadeDoLavaCar: string): NovoA
   };
 }
 
-/** Marca ou desmarca um serviço. */
-export function alternarServico(servicoIds: string[], id: string): string[] {
-  return servicoIds.includes(id) ? servicoIds.filter((s) => s !== id) : [...servicoIds, id];
+/** Marca ou desmarca um item numa lista (serviço, aviso). */
+export function alternar<T>(lista: T[], item: T): T[] {
+  return lista.includes(item) ? lista.filter((x) => x !== item) : [...lista, item];
 }
+
+/** Marca ou desmarca um serviço. */
+export const alternarServico = alternar<string>;
 
 /** Os próximos N dias (AAAA-MM-DD, fuso local), começando hoje. */
 export function proximosDias(hoje: Date, quantidade = 14): string[] {

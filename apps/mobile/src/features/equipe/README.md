@@ -1,6 +1,6 @@
 # equipe
 
-O que a equipe do lava-car faz no app: **confirmar ou recusar** os pedidos com motivo, ver o dia, **iniciar** o atendimento e **avançar a etapa** com um toque. Depois: vistoria com fotos.
+O que a equipe do lava-car faz no app: **confirmar ou recusar** os pedidos com motivo, ver o dia, **iniciar** o atendimento e **avançar a etapa** com um toque. A **vistoria** está só simulada (veja abaixo).
 
 ## Como usar
 
@@ -17,6 +17,10 @@ const avancar = useAvancarEtapa();       // avancar.mutate(atendimentoId); na ú
 ```
 
 Responder um pedido atualiza a agenda, os agendamentos e as vagas (recusar libera a vaga).
+
+## Vistoria simulada
+
+`vistoria-simulada.ts` + `ModalVistoria`: só a logística, para a demonstração. Na etapa de **entrada** (com busca: "Chegamos"; sem busca: "Na fila") e na de **saída** (com busca: "Entregando"; sem busca: "Pronto"), o cartão em andamento mostra "Fazer vistoria de entrada/saída". Tocar em cada ângulo (frente, traseira, laterais, painel) marca **"Foto tirada"**, sem abrir a câmera e sem guardar foto. Não trava o "Avançar". A vistoria de verdade (câmera, fotos para o cliente, armazenamento, termos) fica para depois ([ADR-0010](../../../../../docs/adr/0010-vistoria-com-fotos-e-termos.md)).
 
 ## Dependências
 

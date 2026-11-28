@@ -1,4 +1,4 @@
-import { MOTIVOS_RECUSA, recusaSchema } from "@pimenta/shared";
+import { motivosDeRecusaPara, recusaSchema, type TipoAtendimento } from "@pimenta/shared";
 import { useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -7,9 +7,13 @@ import { useTema } from "../../lava-car/tema";
 
 const OUTRO = "outro";
 
-/** Escolha do motivo da recusa: um dos sugeridos ou um texto livre (ADR-0031). */
+/**
+ * Escolha do motivo da recusa: um dos sugeridos para esse tipo de pedido ou
+ * um texto livre (ADR-0031).
+ */
 export function ModalRecusa({
   visivel,
+  tipoAtendimento,
   nomeDoCliente,
   enviando,
   erro,
@@ -17,6 +21,7 @@ export function ModalRecusa({
   aoFechar,
 }: {
   visivel: boolean;
+  tipoAtendimento: TipoAtendimento;
   nomeDoCliente: string;
   enviando: boolean;
   erro: string | null;
@@ -24,7 +29,8 @@ export function ModalRecusa({
   aoFechar: () => void;
 }) {
   const tema = useTema();
-  const [escolha, setEscolha] = useState<string>(MOTIVOS_RECUSA[0]);
+  const motivos = motivosDeRecusaPara(tipoAtendimento);
+  const [escolha, setEscolha] = useState<string>(motivos[0] ?? OUTRO);
   const [outro, setOutro] = useState("");
   const [erroDoMotivo, setErroDoMotivo] = useState<string | null>(null);
 
@@ -47,7 +53,7 @@ export function ModalRecusa({
               <Texto variante="titulo">Recusar pedido</Texto>
               <Texto cor="textoSuave">{nomeDoCliente} vai ver o motivo no app.</Texto>
             </View>
-            {[...MOTIVOS_RECUSA, OUTRO].map((motivo) => (
+            {[...motivos, OUTRO].map((motivo) => (
               <Opcao key={motivo} selecionada={escolha === motivo} onPress={() => setEscolha(motivo)}>
                 <Texto variante="destaque">{motivo === OUTRO ? "Outro motivo" : motivo}</Texto>
               </Opcao>

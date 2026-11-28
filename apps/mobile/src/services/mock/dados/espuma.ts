@@ -1,11 +1,11 @@
-import type { Carro, LavaCar, Servico } from "@pimenta/shared";
+import type { Agendamento, Carro, LavaCar, Servico } from "@pimenta/shared";
 import { DAQUI_A_POUCO_MIN, daquiA, dataHoraRelativa, minutosAtras, valores, type DadosDoLavaCar } from "./comum";
 
 /**
- * Espuma Lava Rápido, em Cascavel: outro tema, outro catálogo, **não faz
- * busca** (só "Eu levo o carro") e cancelamento até 24h antes. O cliente
- * Bruno tem um carro só, que já vem escolhido no Agendar, e um pedido
- * esperando a equipe responder.
+ * Espuma Lava Rápido, em Cascavel: outro tema, outro catálogo, busca e
+ * entrega por R$ 10 e cancelamento até 24h antes. O cliente Bruno tem um
+ * carro só, que já vem escolhido no Agendar, e um pedido esperando a equipe
+ * responder; a Carla pediu com busca.
  */
 
 const lavaCar: LavaCar = {
@@ -14,7 +14,7 @@ const lavaCar: LavaCar = {
   codigo: "ESPUMA",
   cidade: "Cascavel",
   telefone: "(45) 98888-0000",
-  taxaBuscaCentavos: null,
+  taxaBuscaCentavos: 1000,
   prazoCancelamentoHoras: 24,
   tema: { corPrimaria: "#0B6E4F", corSobrePrimaria: "#FFFFFF", logoUrl: null },
 };
@@ -90,7 +90,13 @@ const s10: Carro = {
 /** Atendimento sem busca do Bruno acontecendo agora (fluxo curto: fila → lavando → pronto). */
 export const ATENDIMENTO_ESPUMA_ID = "d2b2c3d4-0001-4d00-8000-000000000001";
 
-const semResposta = { endereco: null, atendimentoId: null, motivoRecusa: null } as const;
+const semResposta: Pick<Agendamento, "endereco" | "atendimentoId" | "motivoRecusa" | "avisos" | "observacoes"> = {
+  endereco: null,
+  atendimentoId: null,
+  motivoRecusa: null,
+  avisos: [],
+  observacoes: null,
+};
 
 export const ESPUMA: DadosDoLavaCar = {
   lavaCar,
@@ -123,6 +129,8 @@ export const ESPUMA: DadosDoLavaCar = {
           endereco: null,
           atendimentoId: ATENDIMENTO_ESPUMA_ID,
           motivoRecusa: null,
+          avisos: [],
+          observacoes: null,
         },
         {
           id: "e2b2c3d4-0002-4e00-8000-000000000002",
@@ -148,11 +156,14 @@ export const ESPUMA: DadosDoLavaCar = {
         {
           id: "e2b2c3d4-0003-4e00-8000-000000000003",
           carroId: kwid.id,
-          ...valores(lavaCar, kwid, [tradicional, aspiracao], "sem_busca"),
-          tipoAtendimento: "sem_busca",
+          ...valores(lavaCar, kwid, [tradicional, aspiracao], "com_busca"),
+          tipoAtendimento: "com_busca",
           inicio: dataHoraRelativa(1, 10),
           status: "pendente",
           ...semResposta,
+          endereco: { logradouro: "Rua Paraná", numero: "1500", bairro: "Centro", cidade: lavaCar.cidade },
+          avisos: ["cadeirinha"],
+          observacoes: "Pode tirar a cadeirinha para aspirar, mas deixa no banco de trás depois.",
         },
       ],
     },

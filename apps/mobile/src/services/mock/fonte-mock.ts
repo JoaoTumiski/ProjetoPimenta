@@ -179,6 +179,8 @@ export function criarFonteMock({ latenciaMs = 400 }: OpcoesFonteMock = {}): Font
           totalCentavos: orcamento.totalCentavos,
           atendimentoId: null,
           motivoRecusa: null,
+          avisos: novo.avisos,
+          observacoes: novo.observacoes || null,
         };
         agendamentos.push(agendamento);
         return responder(agendamento);

@@ -97,3 +97,14 @@ describe("endereço pela localização do celular", () => {
     expect(novoAgendamentoSchema.safeParse(pedido).success).toBe(true);
   });
 });
+
+describe("avisos e observações no pedido", () => {
+  it("levam os avisos marcados e descartam observação só com espaços", () => {
+    const pedido = montarPedido({ ...completo, avisos: ["corta_corrente"], observacoes: "   " }, "Curitiba");
+    expect(pedido).toMatchObject({ avisos: ["corta_corrente"], observacoes: null });
+
+    const comTexto = montarPedido({ ...completo, observacoes: " Chave com o porteiro " }, "Curitiba");
+    expect(comTexto.observacoes).toBe("Chave com o porteiro");
+    expect(novoAgendamentoSchema.safeParse(comTexto).success).toBe(true);
+  });
+});

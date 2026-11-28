@@ -10,7 +10,7 @@ Tipos e regras de domínio usados por mais de uma aplicação (API, web e app). 
 | `src/lava-car/` | Lava-car (tenant) com tema (cores e logo), código curto de entrada e taxa fixa de busca | [ADR-0014](../../docs/adr/0014-app-nativo-unico-com-tema-por-tenant.md), [ADR-0021](../../docs/adr/0021-entrada-no-lava-car-por-link-qr-e-codigo.md), [ADR-0028](../../docs/adr/0028-taxa-de-busca-fixa-por-lava-car.md) |
 | `src/veiculo/` | Carro, placa (antiga ou Mercosul), porte e o pedido de novo carro; `nomeDoCarro` | [ADR-0026](../../docs/adr/0026-mvp-sem-assinatura-servicos-avulsos.md) |
 | `src/servico/` | Serviço do catálogo do lava-car com preço por porte; `precoParaPorte` | [ADR-0026](../../docs/adr/0026-mvp-sem-assinatura-servicos-avulsos.md) |
-| `src/agendamento/` | Agendamento com os serviços (preço copiado), taxa e total; horário disponível; pedido de novo agendamento; `calcularOrcamento` | [ADR-0005](../../docs/adr/0005-agendamento-de-horario.md), [ADR-0026](../../docs/adr/0026-mvp-sem-assinatura-servicos-avulsos.md), [ADR-0028](../../docs/adr/0028-taxa-de-busca-fixa-por-lava-car.md) |
+| `src/agendamento/` | Agendamento com os serviços (preço copiado), taxa e total, avisos do carro e observações; horário disponível; pedido de novo agendamento; `calcularOrcamento` | [ADR-0005](../../docs/adr/0005-agendamento-de-horario.md), [ADR-0026](../../docs/adr/0026-mvp-sem-assinatura-servicos-avulsos.md), [ADR-0028](../../docs/adr/0028-taxa-de-busca-fixa-por-lava-car.md) |
 | `src/linha-do-tempo/` | Etapas fixas, fluxos `com_busca` e `sem_busca`, rótulos, próxima etapa e progresso da barra; atendimento com histórico de etapas | [ADR-0017](../../docs/adr/0017-linha-do-tempo-fixa-para-todos.md) |
 
 ## Contratos (schemas zod)

@@ -81,6 +81,7 @@ export function Pedidos() {
         // Um modal novo por pedido, para não herdar o motivo escolhido no anterior.
         key={recusando?.agendamento.id ?? "nenhum"}
         visivel={recusando !== null}
+        tipoAtendimento={recusando?.agendamento.tipoAtendimento ?? "sem_busca"}
         nomeDoCliente={recusando?.cliente.nome ?? ""}
         enviando={recusar.isPending}
         erro={mensagemDeErro(recusar.error)}

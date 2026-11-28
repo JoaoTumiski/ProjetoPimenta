@@ -77,7 +77,10 @@ export function Hoje() {
                 item={item}
                 acoes={
                   item.agendamento.atendimentoId ? (
-                    <PainelDoAtendimento atendimentoId={item.agendamento.atendimentoId} />
+                    <PainelDoAtendimento
+                      atendimentoId={item.agendamento.atendimentoId}
+                      descricaoDoCarro={`${item.carro.marca} ${item.carro.modelo} · ${item.carro.placa}`}
+                    />
                   ) : null
                 }
               />

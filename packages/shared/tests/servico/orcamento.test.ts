@@ -67,6 +67,8 @@ describe("agendamentoSchema", () => {
       taxaBuscaCentavos: null,
       atendimentoId: null,
       motivoRecusa: null,
+      avisos: [],
+      observacoes: null,
     };
     expect(agendamentoSchema.safeParse({ ...agendamento, totalCentavos: 6000 }).success).toBe(true);
     expect(agendamentoSchema.safeParse({ ...agendamento, totalCentavos: 5000 }).success).toBe(false);
@@ -84,6 +86,8 @@ describe("motivo da recusa", () => {
     taxaBuscaCentavos: null,
     totalCentavos: 6000,
     atendimentoId: null,
+    avisos: [],
+    observacoes: null,
   };
 
   it("é obrigatório no recusado e proibido nos outros", () => {

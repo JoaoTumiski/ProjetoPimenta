@@ -1,6 +1,15 @@
-import { formatarDiaEHora, formatarEndereco, nomeDoCarro, type Carro, type Orcamento, type TipoAtendimento } from "@pimenta/shared";
+import {
+  formatarDiaEHora,
+  formatarEndereco,
+  nomeDoCarro,
+  type AvisoDoCarro,
+  type Carro,
+  type Orcamento,
+  type TipoAtendimento,
+} from "@pimenta/shared";
 import { View } from "react-native";
 import { Cartao, Texto } from "../../../components";
+import { CamposObservacao } from "../../../features/agendamento/components/CamposObservacao";
 import { InfoAgendamento } from "../../../features/agendamento/components/InfoAgendamento";
 import { ResumoValores } from "../../../features/agendamento/components/ResumoValores";
 import type { CamposEndereco } from "../../../features/agendamento/rascunho";
@@ -13,6 +22,10 @@ export function PassoResumo({
   tipo,
   endereco,
   orcamento,
+  avisos,
+  aoAlternarAviso,
+  observacoes,
+  aoMudarObservacoes,
   erro,
 }: {
   carro: Carro;
@@ -20,6 +33,10 @@ export function PassoResumo({
   tipo: TipoAtendimento;
   endereco: CamposEndereco;
   orcamento: Orcamento;
+  avisos: AvisoDoCarro[];
+  aoAlternarAviso: (aviso: AvisoDoCarro) => void;
+  observacoes: string;
+  aoMudarObservacoes: (texto: string) => void;
   erro: string | null;
 }) {
   const tema = useTema();
@@ -34,6 +51,13 @@ export function PassoResumo({
           valor={tipo === "com_busca" ? formatarEndereco(endereco) : "Você leva o carro até o lava-car"}
         />
       </Cartao>
+
+      <CamposObservacao
+        avisos={avisos}
+        aoAlternarAviso={aoAlternarAviso}
+        observacoes={observacoes}
+        aoMudarObservacoes={aoMudarObservacoes}
+      />
 
       <ResumoValores
         itens={orcamento.itens}

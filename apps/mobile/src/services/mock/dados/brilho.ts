@@ -1,4 +1,4 @@
-import type { Carro, LavaCar, Servico } from "@pimenta/shared";
+import type { Agendamento, Carro, LavaCar, Servico } from "@pimenta/shared";
 import {
   DAQUI_A_POUCO_MIN,
   DAQUI_A_UMA_HORA_MIN,
@@ -119,7 +119,12 @@ const amarok: Carro = {
 /** Atendimento do João que está acontecendo agora (a linha do tempo simulada). */
 export const ATENDIMENTO_BRILHO_ID = "d1b2c3d4-0001-4d00-8000-000000000001";
 
-const semResposta = { atendimentoId: null, motivoRecusa: null } as const;
+const semResposta: Pick<Agendamento, "atendimentoId" | "motivoRecusa" | "avisos" | "observacoes"> = {
+  atendimentoId: null,
+  motivoRecusa: null,
+  avisos: [],
+  observacoes: null,
+};
 
 export const BRILHO: DadosDoLavaCar = {
   lavaCar,
@@ -158,6 +163,8 @@ export const BRILHO: DadosDoLavaCar = {
           },
           atendimentoId: ATENDIMENTO_BRILHO_ID,
           motivoRecusa: null,
+          avisos: [],
+          observacoes: null,
         },
         {
           id: "e1b2c3d4-0002-4e00-8000-000000000002",
@@ -190,6 +197,8 @@ export const BRILHO: DadosDoLavaCar = {
           status: "pendente",
           endereco: { logradouro: "Rua Almirante Barroso", numero: "500", bairro: "Centro", cidade: lavaCar.cidade },
           ...semResposta,
+          avisos: ["corta_corrente", "alarme_ou_chave_presencial"],
+          observacoes: "Interfone 12, se ninguém atender pode ligar.",
         },
       ],
     },

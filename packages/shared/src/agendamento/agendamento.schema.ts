@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { centavosSchema, dataHoraSchema, enderecoSchema, idSchema } from "../comum/schemas";
-import { TIPOS_ATENDIMENTO } from "../linha-do-tempo/etapas";
+import { TIPOS_ATENDIMENTO, type TipoAtendimento } from "../linha-do-tempo/etapas";
 
 /**
  * Agendamento de serviços avulsos (ADR-0026) num horário da agenda do
@@ -40,8 +40,50 @@ export function ocupaVaga(status: StatusAgendamento): boolean {
 export const PRAZO_RESPOSTA_HORAS = 1;
 export const MOTIVO_SEM_RESPOSTA = "O lava-car não respondeu a tempo.";
 
+/**
+ * Avisos prontos que o cliente marca ao pedir, para a equipe não ser pega de
+ * surpresa (principalmente o motorista, na busca). Ele também pode escrever
+ * observações livres.
+ */
+export const AVISOS_DO_CARRO = [
+  "corta_corrente",
+  "alarme_ou_chave_presencial",
+  "cadeirinha",
+  "objetos_no_carro",
+  "avaria_existente",
+  "pelos_de_animal",
+] as const;
+export type AvisoDoCarro = (typeof AVISOS_DO_CARRO)[number];
+
+export const ROTULOS_AVISO: Readonly<Record<AvisoDoCarro, string>> = {
+  corta_corrente: "Tem corta-corrente",
+  alarme_ou_chave_presencial: "Alarme ou chave presencial",
+  cadeirinha: "Cadeirinha de criança",
+  objetos_no_carro: "Objetos no carro",
+  avaria_existente: "Já tem risco ou amassado",
+  pelos_de_animal: "Muito pelo de animal",
+};
+
+export const OBSERVACOES_MAX = 500;
+
+const avisosSchema = z
+  .array(z.enum(AVISOS_DO_CARRO))
+  .refine((avisos) => new Set(avisos).size === avisos.length, "Aviso repetido");
+const observacoesSchema = z
+  .string()
+  .trim()
+  .max(OBSERVACOES_MAX, `Use até ${OBSERVACOES_MAX} caracteres`)
+  .nullable();
+
 /** Motivos sugeridos ao lava-car na recusa (ele também pode escrever outro). */
 export const MOTIVOS_RECUSA = ["Horário indisponível", "Fora da área de busca"] as const;
+
+/** Os motivos que fazem sentido para o pedido: "fora da área de busca" só quando há busca. */
+export function motivosDeRecusaPara(tipoAtendimento: TipoAtendimento): readonly string[] {
+  return tipoAtendimento === "com_busca"
+    ? MOTIVOS_RECUSA
+    : MOTIVOS_RECUSA.filter((motivo) => motivo !== "Fora da área de busca");
+}
 
 /**
  * Serviço como ficou no agendamento: nome e preço são copiados na hora de
@@ -76,6 +118,10 @@ export const agendamentoSchema = z
     atendimentoId: idSchema.nullable(),
     /** Só no recusado: por que o lava-car recusou (ou que o pedido expirou). */
     motivoRecusa: z.string().trim().min(1).nullable(),
+    /** O que a equipe precisa saber do carro (ex.: corta-corrente). */
+    avisos: avisosSchema,
+    /** Texto livre do cliente para o lava-car. */
+    observacoes: observacoesSchema,
   })
   .refine((a) => a.tipoAtendimento === "sem_busca" || a.endereco !== null, buscaPrecisaDeEndereco)
   .refine((a) => (a.status === "recusado") === (a.motivoRecusa !== null), {
@@ -111,6 +157,8 @@ export const novoAgendamentoSchema = z
     tipoAtendimento: z.enum(TIPOS_ATENDIMENTO),
     inicio: dataHoraSchema,
     endereco: enderecoSchema.nullable(),
+    avisos: avisosSchema,
+    observacoes: observacoesSchema,
   })
   .refine((a) => a.tipoAtendimento === "sem_busca" || a.endereco !== null, buscaPrecisaDeEndereco);
 export type NovoAgendamento = z.infer<typeof novoAgendamentoSchema>;

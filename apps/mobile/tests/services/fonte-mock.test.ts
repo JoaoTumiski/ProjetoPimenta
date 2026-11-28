@@ -95,6 +95,8 @@ describe("fonte fictícia", () => {
 
     const agendamento = await f.agenda.agendar({
       carroId: carro.id,
+      avisos: [],
+      observacoes: null,
       servicoIds: [lavagem.id, cera.id],
       tipoAtendimento: "com_busca",
       inicio: horario!.inicio,
@@ -109,19 +111,22 @@ describe("fonte fictícia", () => {
     expect(vagas).toBe(horario!.vagas - 1);
   });
 
-  it("recusa busca em lava-car que não faz busca", async () => {
+  it("cada lava-car cobra a própria taxa de busca", async () => {
     const f = await fonteLogada(ESPUMA);
     const [horario] = (await f.agenda.horariosDisponiveis(dataRelativa(1))).filter((h) => h.vagas > 0);
+    const servico = ESPUMA.servicos[0]!;
 
-    await expect(
-      f.agenda.agendar({
-        carroId: BRUNO.carros[0]!.id,
-        servicoIds: [ESPUMA.servicos[0]!.id],
-        tipoAtendimento: "com_busca",
-        inicio: horario!.inicio,
-        endereco: { logradouro: "Rua A", numero: "1", bairro: "Centro", cidade: "Cascavel" },
-      }),
-    ).rejects.toThrow("não faz busca");
+    const agendamento = await f.agenda.agendar({
+      carroId: BRUNO.carros[0]!.id,
+      avisos: [],
+      observacoes: null,
+      servicoIds: [servico.id],
+      tipoAtendimento: "com_busca",
+      inicio: horario!.inicio,
+      endereco: { logradouro: "Rua A", numero: "1", bairro: "Centro", cidade: "Cascavel" },
+    });
+    expect(agendamento.taxaBuscaCentavos).toBe(ESPUMA.lavaCar.taxaBuscaCentavos);
+    expect(agendamento.totalCentavos).toBe(servico.precoPorPorte.medio! + ESPUMA.lavaCar.taxaBuscaCentavos!);
   });
 
   it("recusa horário lotado com erro de negócio", async () => {
@@ -131,6 +136,8 @@ describe("fonte fictícia", () => {
     await expect(
       f.agenda.agendar({
         carroId: JOAO.carros[0]!.id,
+        avisos: [],
+        observacoes: null,
         servicoIds: [BRILHO.servicos[0]!.id],
         tipoAtendimento: "sem_busca",
         inicio: lotado!.inicio,
@@ -167,6 +174,8 @@ describe("carros e serviços", () => {
     await expect(
       f.agenda.agendar({
         carroId: JOAO.carros[1]!.id, // grande
+        avisos: [],
+        observacoes: null,
         servicoIds: [soPequenoEMedio.id],
         tipoAtendimento: "sem_busca",
         inicio: horario!.inicio,
@@ -180,6 +189,8 @@ describe("carros e serviços", () => {
     const [horario] = (await f.agenda.horariosDisponiveis(dataRelativa(2))).filter((h) => h.vagas > 0);
     const agendamento = await f.agenda.agendar({
       carroId: JOAO.carros[0]!.id,
+      avisos: [],
+      observacoes: null,
       servicoIds: [BRILHO.servicos[0]!.id],
       tipoAtendimento: "sem_busca",
       inicio: horario!.inicio,
@@ -201,6 +212,8 @@ describe("equipe responde aos pedidos (ADR-0031)", () => {
     const [horario] = (await f.agenda.horariosDisponiveis(dataRelativa(1))).filter((h) => h.vagas > 0);
     const pedido = await f.agenda.agendar({
       carroId: JOAO.carros[0]!.id,
+      avisos: [],
+      observacoes: null,
       servicoIds: [BRILHO.servicos[0]!.id],
       tipoAtendimento: "sem_busca",
       inicio: horario!.inicio,
@@ -257,6 +270,8 @@ describe("equipe responde aos pedidos (ADR-0031)", () => {
     await expect(
       f.agenda.agendar({
         carroId: pedido.carroId,
+        avisos: [],
+        observacoes: null,
         servicoIds: [BRILHO.servicos[0]!.id],
         tipoAtendimento: "sem_busca",
         inicio: pedido.inicio,
