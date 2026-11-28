@@ -1,6 +1,6 @@
 # 0009. Planos e catálogo definidos livremente por cada lava-car
 
-Status: Aceito
+Status: Substituído por [ADR-0026](0026-mvp-sem-assinatura-servicos-avulsos.md)
 
 ## Contexto
 

@@ -1,0 +1,1 @@
+export { DetalheAgendamento } from "./DetalheAgendamento";

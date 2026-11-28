@@ -2,7 +2,7 @@
 
 > Nome provisório (codinome). O nome definitivo da plataforma está em aberto — ver [decisões em aberto](docs/decisoes-em-aberto.md).
 
-Plataforma **B2B white-label** de **assinatura mensal de lava-car** com **busca e entrega do carro em domicílio** e **linha do tempo em tempo real** (estilo iFood) para o cliente acompanhar o carro.
+Plataforma **B2B white-label** de **agendamento de lava-car** com **busca e entrega do carro em domicílio** e **linha do tempo em tempo real** (estilo iFood) para o cliente acompanhar o carro.
 
 ## Mapa da documentação
 
@@ -23,6 +23,7 @@ cp .env.example .env   # uma vez só: a API precisa do DATABASE_URL
 pnpm install           # instala as dependências
 pnpm db:up             # sobe o Postgres local (porta 5433)
 pnpm dev:api           # sobe a API em http://localhost:3333
+pnpm dev:mobile        # sobe o app (Expo) e mostra o QR code para o Expo Go
 pnpm test              # roda todos os testes (precisa do banco no ar)
 pnpm typecheck         # checa os tipos de todos os pacotes
 pnpm db:psql           # abre o psql dentro do container
@@ -30,7 +31,15 @@ pnpm db:down           # desliga (os dados ficam guardados)
 pnpm db:reset          # desliga e APAGA os dados
 ```
 
-A porta é 5433 para não colidir com outros Postgres na máquina. Hoje existem `apps/api` e `packages/shared`; web e mobile vêm depois. Veja [ADR-0023](docs/adr/0023-ambiente-local-com-docker-compose.md).
+A porta é 5433 para não colidir com outros Postgres na máquina. Veja [ADR-0023](docs/adr/0023-ambiente-local-com-docker-compose.md).
+
+| Pasta | O que é |
+|-------|---------|
+| [apps/mobile](apps/mobile/README.md) | App do cliente em Expo, com dados fictícios por enquanto. Como rodar no celular, conta do Expo e códigos do protótipo estão no README dele. |
+| [apps/api](apps/api/README.md) | API em Fastify + Drizzle (hoje só o health check), publicada na Vercel |
+| [packages/shared](packages/shared/README.md) | Contratos (schemas zod) e regras usados pelo app, pela web e pela API |
+
+O painel web do lava-car vem depois.
 
 ## Como manter isto organizado
 

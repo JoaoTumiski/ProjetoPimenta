@@ -1,6 +1,6 @@
 # 0013. Um cliente pode ter vários carros, e a assinatura é por carro
 
-Status: Aceito
+Status: Substituído por [ADR-0026](0026-mvp-sem-assinatura-servicos-avulsos.md)
 
 ## Contexto
 

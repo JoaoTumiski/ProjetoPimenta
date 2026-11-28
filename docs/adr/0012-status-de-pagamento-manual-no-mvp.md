@@ -1,6 +1,6 @@
 # 0012. Status de pagamento da assinatura marcado manualmente pelo lava-car no MVP
 
-Status: Aceito
+Status: Substituído por [ADR-0027](0027-pagamento-na-hora-direto-ao-lava-car.md)
 
 ## Contexto
 

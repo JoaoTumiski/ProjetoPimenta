@@ -6,6 +6,7 @@ dist/
 build/
 .next/
 .expo/
+expo-env.d.ts
 .vercel/
 *.tsbuildinfo
 

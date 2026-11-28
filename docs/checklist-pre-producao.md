@@ -6,18 +6,17 @@ Itens que **só podem ser fechados quando o app e o site estiverem prontos**, po
 
 ## 1. Jurídico
 
-- [ ] **Termos de uso do cliente final** (cliente ↔ lava-car): responsabilidade por danos, vistoria com fotos, busca/entrega, cancelamento, expiração de lavagens ([ADR-0010](adr/0010-vistoria-com-fotos-e-termos.md), [ADR-0016](adr/0016-regras-de-plano-suportadas-no-mvp.md)). — L1
+- [ ] **Termos de uso do cliente final** (cliente ↔ lava-car): responsabilidade por danos, vistoria com fotos, busca/entrega, cancelamento, falta do cliente, pagamento na hora ([ADR-0010](adr/0010-vistoria-com-fotos-e-termos.md), [ADR-0027](adr/0027-pagamento-na-hora-direto-ao-lava-car.md)). — L1
 - [ ] **Contrato B2B** (você ↔ lava-car): setup, mensalidade, prazo, reajuste, suspensão por inadimplência, propriedade dos dados ao encerrar. — L1, N2, N3
 - [ ] **Revisão por advogado** dos dois documentos acima.
 - [ ] **Contrato mínimo com o lava-car piloto** (do tio), mesmo sendo da família: condições do piloto, preço, o que acontece depois.
-- [ ] **Política de privacidade e LGPD:** fotos do carro, placa, endereço, e-mail, telefone, localização do motorista; base legal, retenção das fotos, quem é controlador e operador. — L2
+- [ ] **Política de privacidade e LGPD:** fotos do carro, placa, endereço, e-mail, telefone, localização do motorista e do cliente (só quando ele toca em "Usar minha localização", [ADR-0030](adr/0030-endereco-de-busca-pela-localizacao-do-celular.md)); base legal, retenção das fotos, quem é controlador e operador. — L2
 - [ ] **Consentimento de localização** dos motoristas/funcionários (GPS do "chegamos"). — L2, [ADR-0007](adr/0007-status-manual-com-automacao-parcial.md)
 
 ## 2. Risco e operação
 
 - [ ] **Seguro:** o lava-car tem cobertura para o carro do cliente durante busca/entrega? Registrar ciência no onboarding. — L3
 - [ ] **Fluxos de exceção** funcionando e documentados: dano, item esquecido, cliente ausente, atraso. — P8
-- [ ] **Processo manual** de cancelamento, pausa e troca de plano para o admin. — N10
 
 ## 3. Financeiro e fiscal
 

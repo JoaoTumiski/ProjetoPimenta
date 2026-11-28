@@ -1,6 +1,6 @@
 # 0016. Regras de plano suportadas no MVP
 
-Status: Aceito
+Status: Substituído por [ADR-0026](0026-mvp-sem-assinatura-servicos-avulsos.md)
 
 ## Contexto
 

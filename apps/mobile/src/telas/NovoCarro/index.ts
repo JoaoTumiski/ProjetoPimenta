@@ -1,0 +1,1 @@
+export { NovoCarro } from "./NovoCarro";
